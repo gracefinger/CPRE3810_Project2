@@ -1,0 +1,9 @@
+work/
+.DS_STORE
+*.opt
+*.ini
+**/output/
+**/__pycache__/
+*.log
+/temp
+/internal
