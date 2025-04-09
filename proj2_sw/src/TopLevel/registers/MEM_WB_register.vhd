@@ -22,38 +22,41 @@ entity EX_MEM_reg is
          i_reset       : in std_logic;
          i_clock       : in std_logic;
 
-         i_DMemWr      : in std_logic;
          i_MemtoReg    : in std_logic;
          i_RegWr       : in std_logic;
          i_RegDst      : in std_logic;
          i_Halt        : in std_logic;
 
-         o_DMemWr      : out std_logic;
+         i_DMemAddr    : in std_logic_vector(31 downto 0);
+         i_DMemOut     : in std_logic_vector(31 downto 0);
+
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
          o_RegDst      : out std_logic;
-         o_Halt        : out std_logic);
+         o_Halt        : out std_logic;
+         
+         o_DMemAddr    : out std_logic_vector(31 downto 0);
+         o_DMemOut     : out std_logic_vector(31 downto 0));
 end EX_MEM_reg;
 
 architecture mixed of EX_MEM_reg is
-    signal s_DMemWrD, s_DMemWrQ           : std_logic;
     signal s_MemtoRegD, s_MemtoRegQ       : std_logic;
     signal s_RegWrD, s_RegWrQ             : std_logic;
     signal s_RegDstD, s_RegDstQ           : std_logic;
     signal s_HaltD, s_HaltQ               : std_logic;
+    signal s_DMemAddrD, s_DMemAddrQ       : std_logic_vector(31 downto 0);
+    signal s_DMemOutD, s_DMemOutQ         : std_logic_vector(31 downto 0);
   
   begin
   
-    o_DMemWr         <= s_DMemWrQ;
     o_MemtoReg       <= s_MemtoRegQ;
     o_RegWr          <= s_RegWrQ;
     o_RegDst         <= s_RegDstQ;
     o_Halt           <= s_HaltQ;
+    o_DMemAddr       <= s_DMemAddrQ;
+    o_DMemOut        <= s_DMemOutQ;
     
-    -- Create a multiplexed input to the FF based on i_WE   
-    with i_w_en select
-    s_DMemWrD <= i_DMemWr when '1',
-        s_DMemWrQ when others;
+    -- Create a multiplexed input to the FF based on i_WE
     with i_w_en select
     s_MemtoRegD <= i_MemtoReg when '1',
         s_MemtoRegQ when others;
@@ -66,6 +69,12 @@ architecture mixed of EX_MEM_reg is
     with i_w_en select
     s_HaltD <= i_Halt when '1',
         s_HaltQ when others;
+    with i_w_en select
+    s_DMemAddrD <= i_DMemAddr when '1',
+        s_DMemAddrQ when others;
+    with i_w_en select
+    s_DMemOutD <= i_DMemOut when '1',
+        s_DMemOutQ when others;
 
 
     -- This process handles the asyncrhonous reset and
@@ -75,17 +84,19 @@ architecture mixed of EX_MEM_reg is
     process (i_clock, i_reset)
     begin
       if (i_reset = '1') then
-        s_DMemWrQ       <= '0';
         s_MemtoRegQ     <= '0';
         s_RegWrQ        <= '0';
         s_RegDstQ       <= '0';
         s_HaltQ         <= '0';
+        s_DMemAddrQ     <= x"00000000";
+        s_DMemOutQ      <= x"00000000";
       elsif (rising_edge(i_clock)) then         
-        s_DMemWrQ       <= s_DMemWrD;       
         s_MemtoRegQ     <= s_MemtoRegD;     
         s_RegWrQ        <= s_RegWrD;        
         s_RegDstQ       <= s_RegDstD;       
-        s_HaltQ         <= s_HaltD;         
+        s_HaltQ         <= s_HaltD; 
+        s_DMemAddrQ     <= s_DMemAddrD;
+        s_DMemOutQ      <= s_DMemOutD;  
       end if;
   
     end process;
