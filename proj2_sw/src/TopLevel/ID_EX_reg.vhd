@@ -30,6 +30,7 @@ entity ID_EX_reg is
          i_BranchAddr  : in std_logic_vector(31 downto 0);
          i_JumpAddr    : in std_logic_vector(31 downto 0);
          i_ExtImm      : in std_logic;
+         i_Jump        : in std_logic;
          i_JumpAndLink : in std_logic;
          i_JumpReg     : in std_logic;
          i_Branch      : in std_logic;
@@ -54,6 +55,7 @@ entity ID_EX_reg is
          o_BranchAddr  : out std_logic_vector(31 downto 0);
          o_JumpAddr    : out std_logic_vector(31 downto 0);
          o_ExtImm      : out std_logic;
+         o_Jump        : out std_logic;
          o_JumpAndLink : out std_logic;
          o_JumpReg     : out std_logic;
          o_Branch      : out std_logic;
@@ -80,6 +82,7 @@ architecture mixed of ID_EX_reg is
     signal s_BranchAddrD, s_BranchAddrQ   : std_logic_vector(31 downto 0);
     signal s_JumpAddrD, s_JumpAddrQ       : std_logic_vector(31 downto 0); 
     signal s_ExtImmD, s_ExtImmQ           : std_logic;
+    signal s_JumpD, s_JumpQ               : std_logic;
     signal s_JumpAndLinkD, s_JumpAndLinkQ : std_logic;
     signal s_JumpRegD, s_JumpRegQ         : std_logic;
     signal s_BranchD, s_BranchQ           : std_logic;
@@ -106,6 +109,7 @@ architecture mixed of ID_EX_reg is
     o_BranchAddr     <= s_BranchAddrQ; 
     o_JumpAddr       <= s_JumpAddrQ;   
     o_ExtImm         <= s_ExtImmQ;
+    o_Jump           <= s_JumpQ;
     o_JumpAndLink    <= s_JumpAndLinkQ;
     o_JumpReg        <= s_JumpRegQ;
     o_Branch         <= s_BranchQ;
@@ -147,6 +151,9 @@ architecture mixed of ID_EX_reg is
     with i_w_en select
     s_ExtImmD <= i_ExtImm when '1',
         s_ExtImmQ when others;
+    with i_w_en select
+    s_JumpD <= i_Jump when '1',
+        s_JumpQ when others;
     with i_w_en select
     s_JumpAndLinkD <= i_JumpAndLink when '1',
         s_JumpAndLinkQ when others;
@@ -209,6 +216,7 @@ architecture mixed of ID_EX_reg is
         s_BranchAddrQ   <= x"00000000";
         s_JumpAddrQ     <= x"00000000";
         s_ExtImmQ       <= '0';
+        s_JumpQ         <= '0';
         s_JumpAndLinkQ  <= '0';
         s_JumpRegQ      <= '0';
         s_BranchQ       <= '0';
@@ -232,7 +240,8 @@ architecture mixed of ID_EX_reg is
         s_ImmediateQ    <= s_ImmediateD;    
         s_BranchAddrQ   <= s_BranchAddrD;   
         s_JumpAddrQ     <= s_JumpAddrD;     
-        s_ExtImmQ       <= s_ExtImmD;       
+        s_ExtImmQ       <= s_ExtImmD;   
+        s_JumpQ         <= s_JumpD;
         s_JumpAndLinkQ  <= s_JumpAndLinkD;  
         s_JumpRegQ      <= s_JumpRegD;      
         s_BranchQ       <= s_BranchD;       
