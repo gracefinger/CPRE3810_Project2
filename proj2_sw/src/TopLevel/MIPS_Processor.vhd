@@ -67,12 +67,18 @@ architecture structure of MIPS_Processor is
   signal s_JumpAndLink    : std_logic; 
   signal s_Jump           : std_logic; 
   signal s_JumpReg        : std_logic; 
-  signal s_Branch         : std_logic; 
+  signal s_Beq            : std_logic; 
+  signal s_Bne            : std_logic;
   signal s_Shift          : std_logic; 
   signal s_ShiftVar       : std_logic; 
   signal s_Signed         : std_logic;
   signal s_lb             : std_logic;
   signal s_lh             : std_logic;
+  signal s_ControlHalt       : std_logic;
+
+  -- Fetch stage
+  signal s_PCplus4        : std_logic_vector(31 downto 0);
+  signal s_PCAdderCOut    : std_logic_vector(31 downto 0);
 
   -- lb and lh signals
   signal s_lb_out         : std_logic_vector(31 downto 0);
@@ -85,15 +91,19 @@ architecture structure of MIPS_Processor is
   signal s_PC4Const     : std_logic_vector(31 downto 0);
 
   -- Register File out
-  signal s_RegOut1        : std_logic_vector(31 downto 0);
-  signal s_RegOut2        : std_logic_vector(31 downto 0); -- DMemData
+  signal s_RegRead1        : std_logic_vector(31 downto 0);
+  signal s_RegRead2        : std_logic_vector(31 downto 0); -- DMemData
 
   -- Extender out
   signal s_ExtenderOut    : std_logic_vector(31 downto 0);
 
   -- ALU out
   signal s_ALUOut         : std_logic_vector(31 downto 0); -- DMemAddr
+  -- unused but leave for now:
   signal s_ALUBranch      : std_logic;
+
+  -- Equal Detection Out
+  signal s_Zero           : std_logic;
 
   -- Mux outputs
   signal s_Mux1Out        : std_logic_vector(4 downto 0);
@@ -118,15 +128,79 @@ architecture structure of MIPS_Processor is
   signal s_o_lui          : std_logic;
   signal s_o_default      : std_logic;
 
+  -- IF/ID outputs
+  signal s_IF_ID_PCPlus4  : std_logic_vector(31 downto 0);
+  signal s_IF_ID_Instr    : std_logic_vector(31 downto 0);
+
+  -- ID/EX outputs
+  signal s_ID_EX_RegRead1    : std_logic_vector(31 downto 0);
+  signal s_ID_EX_RegRead2    : std_logic_vector(31 downto 0);
+  signal s_ID_EX_Immediate   : std_logic_vector(31 downto 0);
+  signal s_ID_EX_ALUControl  : std_logic_vector(3 downto 0);
+  signal s_ID_EX_ALUSrc      : std_logic;
+  signal s_ID_EX_OvflDet     : std_logic;
+  signal s_ID_EX_ShiftVar    : std_logic;
+  signal s_ID_EX_Shift       : std_logic;
+  signal s_ID_EX_SignedLoad  : std_logic;
+  signal s_ID_EX_lb          : std_logic;
+  signal s_ID_EX_lh          : std_logic;
+  signal s_ID_EX_DMemWr      : std_logic;
+  signal s_ID_EX_MemtoReg    : std_logic;
+  signal s_ID_EX_RegWr       : std_logic;
+  signal s_ID_EX_RegWrAddr   : std_logic_vector(4 downto 0);
+  signal s_ID_EX_RegWrData   : std_logic_vector(31 downto 0);
+  signal s_ID_EX_Halt        : std_logic;
+
+  -- EX/MEM outputs
+  signal s_EX_MEM_DMemWr     : std_logic;
+  signal s_EX_MEM_MemtoReg   : std_logic;
+  signal s_EX_MEM_RegWr      : std_logic;
+  signal s_EX_MEM_RegWrAddr  : std_logic_vector(4 downto 0);
+  signal s_EX_MEM_RegWrData  : std_logic_vector(31 downto 0);
+  signal s_EX_MEM_SignedLoad : std_logic;
+  signal s_EX_MEM_lb         : std_logic;
+  signal s_EX_MEM_lh         : std_logic;
+  signal s_EX_MEM_Halt       : std_logic;  
+  signal s_EX_MEM_ALUOut     : std_logic_vector(31 downto 0);
+  signal s_EX_MEM_ALUInputB  : std_logic_vector(31 downto 0);
+
+  -- MEM/WB outputs
+  signal s_MEM_WB_MemtoReg   : std_logic;
+  signal s_MEM_WB_RegWr      : std_logic;
+  signal s_MEM_WB_RegWrAddr  : std_logic_vector(4 downto 0);
+  signal s_MEM_WB_RegWrData  : std_logic_vector(31 downto 0);
+  signal s_MEM_WB_SignedLoad : std_logic;
+  signal s_MEM_WB_lb         : std_logic;
+  signal s_MEM_WB_lh         : std_logic;
+  signal s_MEM_WB_Halt       : std_logic; 
+  signal s_MEM_WB_DMemAddr   : std_logic_vector(31 downto 0);
+  signal s_MEM_WB_DMemOut    : std_logic_vector(31 downto 0);
+
+  -- lb and lh mux signals
+  signal s_lbMux_d0    : std_logic_vector(31 downto 0);
+  signal s_lbMux_d1    : std_logic_vector(31 downto 0);
+  signal s_lbMux_d2    : std_logic_vector(31 downto 0);
+  signal s_lbMux_d3    : std_logic_vector(31 downto 0);
+  signal s_lbMux_d4    : std_logic_vector(31 downto 0);
+  signal s_lbMux_d5    : std_logic_vector(31 downto 0);
+  signal s_lbMux_d6    : std_logic_vector(31 downto 0);
+  signal s_lbMux_d7    : std_logic_vector(31 downto 0);
+  signal s_lbMux_sel   : std_logic_vector(2 downto 0);
+
+  signal s_lhMux_d0    : std_logic_vector(31 downto 0);
+  signal s_lhMux_d1    : std_logic_vector(31 downto 0);
+  signal s_lhMux_d2    : std_logic_vector(31 downto 0);
+  signal s_lhMux_d3    : std_logic_vector(31 downto 0);
+  signal s_lhMux_sel   : std_logic_vector(1 downto 0);
+
   component mem is
     generic(ADDR_WIDTH : integer;
             DATA_WIDTH : integer);
-    port(
-          clk          : in std_logic;
-          addr         : in std_logic_vector((ADDR_WIDTH-1) downto 0);
-          data         : in std_logic_vector((DATA_WIDTH-1) downto 0);
-          we           : in std_logic := '1';
-          q            : out std_logic_vector((DATA_WIDTH -1) downto 0));
+    port(clk          : in std_logic;
+         addr         : in std_logic_vector((ADDR_WIDTH-1) downto 0);
+         data         : in std_logic_vector((DATA_WIDTH-1) downto 0);
+         we           : in std_logic := '1';
+         q            : out std_logic_vector((DATA_WIDTH -1) downto 0));
     end component;
 
   component PC is
@@ -153,7 +227,8 @@ architecture structure of MIPS_Processor is
          o_Jump         : out std_logic;
          o_JumpReg      : out std_logic;
          o_Halt         : out std_logic;
-         o_Branch       : out std_logic;
+         o_Beq          : out std_logic;
+         o_Bne          : out std_logic;
          o_ShiftVar     : out std_logic;
          o_Shift        : out std_logic;
          o_Signed       : out std_logic;
@@ -162,13 +237,14 @@ architecture structure of MIPS_Processor is
   end component;
 
   component fetch is
-    port(i_PC        : in std_logic_vector(31 downto 0);
+    port(i_PCplus4   : in std_logic_vector(31 downto 0);
          i_j         : in std_logic;
          i_jal       : in std_logic;
          i_jr        : in std_logic;
-         i_branch    : in std_logic;
-         i_ALUBranch : in std_logic;
          i_rs        : in std_logic_vector(31 downto 0);
+         i_Zero      : in std_logic;
+         i_beq       : in std_logic;
+         i_bne       : in std_logic;
          i_instr     : in std_logic_vector(31 downto 0);
          i_ext_imm   : in std_logic_vector(31 downto 0);
          o_nextPC    : out std_logic_vector(31 downto 0);
@@ -267,6 +343,136 @@ architecture structure of MIPS_Processor is
          o_default     : out std_logic);
   end component;
 
+  component addSubUnit is 
+    port(i_inputA   : in std_logic_vector(31 downto 0);
+         i_inputB   : in std_logic_vector(31 downto 0);
+         i_S        : in std_logic; --0 for add, 1 for sub
+         o_output   : out std_logic_vector(31 downto 0);
+         o_overflow : out std_logic_vector(31 downto 0));
+  end component;
+
+  -- PIPELINE REGISTERS
+  component IF_ID_reg is 
+    port(i_w_en        : in std_logic;
+         i_reset       : in std_logic;
+         i_clock       : in std_logic;
+         i_PCPlus4     : in std_logic_vector(31 downto 0);
+         i_Instr       : in std_logic_vector(31 downto 0);
+         o_PCPlus4     : out std_logic_vector(31 downto 0);
+         o_Instr       : out std_logic_vector(31 downto 0));
+  end component;
+
+  component ID_EX_reg is
+    port(i_w_en        : in std_logic;
+         i_reset       : in std_logic;
+         i_clock       : in std_logic;
+       
+         i_RegRead1    : in std_logic_vector(31 downto 0);
+         i_RegRead2    : in std_logic_vector(31 downto 0);
+         i_Immediate   : in std_logic_vector(31 downto 0);
+         i_ALUControl  : in std_logic_vector(3 downto 0);
+         i_ALUSrc      : in std_logic;
+         i_OvflDet     : in std_logic;
+         i_ShiftVar    : in std_logic;
+         i_Shift       : in std_logic;
+         i_SignedLoad  : in std_logic;
+         i_lb          : in std_logic;
+         i_lh          : in std_logic;
+         i_DMemWr      : in std_logic;
+         i_MemtoReg    : in std_logic;
+         i_RegWr       : in std_logic;
+         i_RegWrAddr   : in std_logic_vector(4 downto 0);
+         i_RegWrData   : in std_logic_vector(31 downto 0);
+         i_Halt        : in std_logic;
+       
+         o_RegRead1    : out std_logic_vector(31 downto 0);
+         o_RegRead2    : out std_logic_vector(31 downto 0);
+         o_Immediate   : out std_logic_vector(31 downto 0);
+         o_ALUControl  : out std_logic_vector(3 downto 0);
+         o_ALUSrc      : out std_logic;
+         o_OvflDet     : out std_logic;
+         o_ShiftVar    : out std_logic;
+         o_Shift       : out std_logic;
+         o_SignedLoad  : out std_logic;
+         o_lb          : out std_logic;
+         o_lh          : out std_logic;
+         o_DMemWr      : out std_logic;
+         o_MemtoReg    : out std_logic;
+         o_RegWr       : out std_logic;
+         o_RegWrAddr   : out std_logic_vector(4 downto 0);
+         o_RegWrData   : out std_logic_vector(31 downto 0);
+         o_Halt        : out std_logic);
+  end component;
+
+  component EX_MEM_reg is
+    port(i_w_en        : in std_logic;
+         i_reset       : in std_logic;
+         i_clock       : in std_logic;
+       
+         i_DMemWr      : in std_logic;
+         i_MemtoReg    : in std_logic;
+         i_RegWr       : in std_logic;
+         i_RegWrAddr   : in std_logic_vector(4 downto 0);
+         i_RegWrData   : in std_logic_vector(31 downto 0);
+         i_SignedLoad  : in std_logic;
+         i_lb          : in std_logic;
+         i_lh          : in std_logic;
+         i_Halt        : in std_logic;
+       
+         i_ALUOut      : in std_logic_vector(31 downto 0);
+         i_ALUInputB   : in std_logic_vector(31 downto 0);
+       
+         o_DMemWr      : out std_logic;
+         o_MemtoReg    : out std_logic;
+         o_RegWr       : out std_logic;
+         o_RegWrAddr   : out std_logic_vector(4 downto 0);
+         o_RegWrData   : out std_logic_vector(31 downto 0);
+         o_SignedLoad  : out std_logic;
+         o_lb          : out std_logic;
+         o_lh          : out std_logic;
+         o_Halt        : out std_logic;
+         
+         o_ALUOut      : out std_logic_vector(31 downto 0);
+         o_ALUInputB   : out std_logic_vector(31 downto 0));
+  end component;
+
+  component MEM_WB_reg is
+    port(i_w_en        : in std_logic;
+         i_reset       : in std_logic;
+         i_clock       : in std_logic;
+       
+         i_MemtoReg    : in std_logic;
+         i_RegWr       : in std_logic;
+         i_RegWrAddr   : in std_logic_vector(4 downto 0);
+         i_RegWrData   : in std_logic_vector(31 downto 0);
+         i_SignedLoad  : in std_logic;
+         i_lb          : in std_logic;
+         i_lh          : in std_logic;
+         i_Halt        : in std_logic;
+       
+         i_DMemAddr    : in std_logic_vector(31 downto 0);
+         i_DMemOut     : in std_logic_vector(31 downto 0);
+       
+         o_MemtoReg    : out std_logic;
+         o_RegWr       : out std_logic;
+         o_RegWrAddr   : out std_logic_vector(4 downto 0);
+         o_RegWrData   : out std_logic_vector(31 downto 0);
+         o_SignedLoad  : out std_logic;
+         o_lb          : out std_logic;
+         o_lh          : out std_logic;
+         o_Halt        : out std_logic;
+         
+         o_DMemAddr    : out std_logic_vector(31 downto 0);
+         o_DMemOut     : out std_logic_vector(31 downto 0));
+  end component;
+
+  -- Equal Detecetion
+  component equalDetection is 
+    port(i_A           : in std_logic_vector(31 downto 0);
+         i_B           : in std_logic_vector(31 downto 0);
+         o_isZero      : out std_logic);
+  end component;
+
 begin
 
   -- This is required to be your final input to your instruction memory. This provides a feasible method to externally load the memory module which means that the synthesis tool must assume it knows nothing about the values stored in the instruction memory. If this is not included, much, if not all of the design is optimized out because the synthesis tool will believe the memory to be all zeros.
@@ -276,7 +482,23 @@ begin
 
   oALUOut     <=  s_ALUOut;
   s_DMemAddr  <=  s_ALUOut;
-  s_DMemData  <=  s_RegOut2;
+  s_DMemData  <=  s_RegRead2;
+
+  s_lbMux_d0  <= x"000000" & s_MEM_WB_DMemOut(7 downto 0);
+  s_lbMux_d1  <= x"000000" & s_MEM_WB_DMemOut(15 downto 8);
+  s_lbMux_d2  <= x"000000" & s_MEM_WB_DMemOut(23 downto 16);
+  s_lbMux_d3  <= x"000000" & s_MEM_WB_DMemOut(31 downto 24);
+  s_lbMux_d4  <= (31 downto 8 => s_MEM_WB_DMemOut(7)) & s_MEM_WB_DMemOut(7 downto 0);
+  s_lbMux_d5  <= (31 downto 8 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 8);
+  s_lbMux_d6  <= (31 downto 8 => s_MEM_WB_DMemOut(23)) & s_MEM_WB_DMemOut(23 downto 16);
+  s_lbMux_d7  <= (31 downto 8 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 24);
+  s_lbMux_sel <= s_MEM_WB_SignedLoad & s_MEM_WB_DMemAddr(1 downto 0);
+  
+  s_lhMux_d0  <= x"0000" & s_MEM_WB_DMemOut(15 downto 0);
+  s_lhMux_d1  <= x"0000" & s_MEM_WB_DMemOut(31 downto 16);
+  s_lhMux_d2  <= (31 downto 16 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 0);
+  s_lhMux_d3  <= (31 downto 16 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 16);
+  s_lhMux_sel <= s_MEM_WB_SignedLoad & s_MEM_WB_DMemAddr(1);
 
   IMem: mem
     generic map(ADDR_WIDTH => ADDR_WIDTH,
@@ -300,8 +522,8 @@ begin
   -- TODO: Ensure that s_Ovfl is connected to the overflow output of your ALU
 
   Control: controlUnit
-  port map(i_opcode       => s_Inst(31 downto 26),
-           i_funct        => s_Inst(5 downto 0),
+  port map(i_opcode       => s_IF_ID_Instr(31 downto 26),
+           i_funct        => s_IF_ID_Instr(5 downto 0),
            o_ALUControl   => s_ALUControl,  
            o_ALUSrc       => s_ALUSrc,      
            o_MemtoReg     => s_MemtoReg,    
@@ -314,29 +536,138 @@ begin
            o_JumpAndLink  => s_JumpAndLink, 
            o_Jump         => s_Jump,        
            o_JumpReg      => s_JumpReg,     
-           o_Branch       => s_Branch,      
-           o_Halt         => s_Halt,
+           o_Beq          => s_Beq,  
+           o_Bne          => s_Bne,    
+           o_Halt         => s_ControlHalt,
            o_ShiftVar     => s_ShiftVar,   
            o_Shift        => s_Shift,
            o_Signed       => s_Signed,
            o_lb           => s_lb,
-           o_lh           => s_lh);     
+           o_lh           => s_lh);  
+           
+  PCAdder: addSubUnit
+  port map(i_inputA     => s_NextInstAddr,
+           i_inputB     => x"00000004",
+           i_S          => '0',
+           o_output     => s_PCplus4,
+           o_overflow   => s_PCAdderCOut);
   
   FetchUnit: fetch
-  port map(i_PC        => s_NextInstAddr,
-           i_j         => s_Jump,
-           i_jal       => s_JumpAndLink,
-           i_jr        => s_JumpReg,
-           i_branch    => s_Branch,
-           i_ALUBranch => s_ALUBranch,
-           i_rs        => s_RegOut1,
-           i_instr     => s_Inst,
-           i_ext_imm   => s_ExtenderOut,
-           o_nextPC    => s_NextPC,
-           o_PCplus4   => s_PC4Const);
+  port map(i_PCplus4  => s_IF_ID_PCPlus4,
+           i_j        => s_Jump,
+           i_jal      => s_JumpAndLink,
+           i_jr       => s_JumpReg,
+           i_rs       => s_RegRead1,
+           i_Zero     => s_Zero,
+           i_beq      => s_Beq,
+           i_bne      => s_Bne,
+           i_instr    => s_IF_ID_Instr,
+           i_ext_imm  => s_ExtenderOut,
+           o_nextPC   => s_NextPC,      
+           o_PCplus4  => s_PC4Const);
+
+  IF_ID_Register: IF_ID_reg
+  port map(i_w_en    => '1',
+           i_reset   => iRST,
+           i_clock   => iCLK,
+           i_PCPlus4 => s_PCplus4,
+           i_Instr   => s_Inst,
+           o_PCPlus4 => s_IF_ID_PCPlus4,
+           o_Instr   => s_IF_ID_Instr);
   
+  ID_EX_Register: ID_EX_reg
+  port map(i_w_en          => '1',
+           i_reset         => iRST,
+           i_clock         => iCLK,
+           i_RegRead1      => s_RegRead1,
+           i_RegRead2      => s_RegRead2,
+           i_Immediate     => s_ExtenderOut,
+           i_ALUControl    => s_ALUControl,
+           i_ALUSrc        => s_ALUSrc,
+           i_OvflDet       => s_Overflow,
+           i_ShiftVar      => s_ShiftVar,
+           i_Shift         => s_Shift,
+           i_SignedLoad    => s_Signed,
+           i_lb            => s_lb,
+           i_lh            => s_lh,
+           i_DMemWr        => s_DMemWr,
+           i_MemtoReg      => s_MemtoReg,
+           i_RegWr         => s_RegWr,
+           i_RegWrAddr     => s_RegWrAddr,
+           i_RegWrData     => s_RegWrData,
+           i_Halt          => s_ControlHalt,
+           o_RegRead1      => s_ID_EX_RegRead1,
+           o_RegRead2      => s_ID_EX_RegRead2,
+           o_Immediate     => s_ID_EX_Immediate,
+           o_ALUControl    => s_ID_EX_ALUControl,
+           o_ALUSrc        => s_ID_EX_ALUSrc,
+           o_OvflDet       => s_ID_EX_OvflDet,
+           o_ShiftVar      => s_ID_EX_ShiftVar,
+           o_Shift         => s_ID_EX_Shift,
+           o_SignedLoad    => s_ID_EX_SignedLoad,
+           o_lb            => s_ID_EX_lb,
+           o_lh            => s_ID_EX_lh,
+           o_DMemWr        => s_ID_EX_DMemWr,
+           o_MemtoReg      => s_ID_EX_MemtoReg,
+           o_RegWr         => s_ID_EX_RegWr,
+           o_RegWrAddr     => s_ID_EX_RegWrAddr,
+           o_RegWrData     => s_ID_EX_RegWrData,
+           o_Halt          => s_ID_EX_Halt);
+
+  EX_MEM_Register: EX_MEM_reg
+  port map(i_w_en        => '1',
+           i_reset       => iRST,
+           i_clock       => iCLK,
+           i_DMemWr      => s_ID_EX_DMemWr,
+           i_MemtoReg    => s_ID_EX_MemtoReg,
+           i_RegWr       => s_ID_EX_RegWr,
+           i_RegWrAddr   => s_ID_EX_RegWrAddr,
+           i_RegWrData   => s_ID_EX_RegWrData,
+           i_SignedLoad  => s_ID_EX_SignedLoad,
+           i_lb          => s_ID_EX_lb,
+           i_lh          => s_ID_EX_lh,
+           i_Halt        => s_ID_EX_Halt,
+           i_ALUOut      => s_ALUOut,
+           i_ALUInputB   => s_ID_EX_RegRead2,
+           o_DMemWr      => s_EX_MEM_DMemWr,
+           o_MemtoReg    => s_EX_MEM_MemtoReg,
+           o_RegWr       => s_EX_MEM_RegWr,
+           o_RegWrAddr   => s_EX_MEM_RegWrAddr,
+           o_RegWrData   => s_EX_MEM_RegWrData,
+           o_SignedLoad  => s_EX_MEM_SignedLoad,
+           o_lb          => s_EX_MEM_lb,
+           o_lh          => s_EX_MEM_lh,
+           o_Halt        => s_EX_MEM_Halt,
+           o_ALUOut      => s_EX_MEM_ALUOut,
+           o_ALUInputB   => s_EX_MEM_ALUInputB);
+
+  MEM_WB_Register: MEM_WB_reg
+  port map(i_w_en       => '1',
+           i_reset      => iRST,
+           i_clock      => iCLK,
+           i_MemtoReg   => s_EX_MEM_MemtoReg,
+           i_RegWr      => s_EX_MEM_RegWr,
+           i_RegWrAddr  => s_EX_MEM_RegWrAddr,
+           i_RegWrData  => s_EX_MEM_RegWrData,
+           i_SignedLoad => s_EX_MEM_SignedLoad,
+           i_lb         => s_EX_MEM_lb,
+           i_lh         => s_EX_MEM_lh,
+           i_Halt       => s_EX_MEM_Halt,
+           i_DMemAddr   => s_EX_MEM_ALUOut,
+           i_DMemOut    => s_DMemOut,
+           o_MemtoReg   => s_MEM_WB_MemtoReg,
+           o_RegWr      => s_MEM_WB_RegWr,
+           o_RegWrAddr  => s_MEM_WB_RegWrAddr,
+           o_RegWrData  => s_MEM_WB_RegWrData,
+           o_SignedLoad => s_MEM_WB_SignedLoad,
+           o_lb         => s_MEM_WB_lb,
+           o_lh         => s_MEM_WB_lh,           
+           o_Halt       => s_Halt,
+           o_DMemAddr   => s_MEM_WB_DMemAddr,
+           o_DMemOut    => s_MEM_WB_DMemOut);
+
   SignalDecoder: ALUSignalDecoder
-  port map(i_ALUControl  => s_ALUControl,
+  port map(i_ALUControl  => s_ID_EX_ALUControl,
            o_AND         => s_o_AND,
            o_OR          => s_o_OR,     
            o_NOR         => s_o_NOR,    
@@ -383,15 +714,15 @@ begin
            o_out          => s_NextInstAddr);
 
   Extender: signExtender_N
-  port map(imm            => s_Inst(15 downto 0),
+  port map(imm            => s_IF_ID_Instr(15 downto 0),
            ctrl           => s_ExtImm,
            ext_imm        => s_ExtenderOut);
 
   Mux1: mux2t1_N
   generic map(N => 5)
     port map(i_S          => s_RegDst,
-             i_D0         => s_Inst(20 downto 16),
-             i_D1         => s_Inst(15 downto 11),
+             i_D0         => s_IF_ID_Instr(20 downto 16),
+             i_D1         => s_IF_ID_Instr(15 downto 11),
              o_O          => s_Mux1Out); 
 
   Mux2: mux2t1_N
@@ -411,14 +742,14 @@ begin
   Mux4: mux2t1_N
   generic map(N => 32)
     port map(i_S          => s_Shift,
-             i_D0         => s_RegOut1,
-             i_D1         => s_RegOut2,
+             i_D0         => s_RegRead1,
+             i_D1         => s_RegRead2,
              o_O          => s_Mux4Out);
 
   Mux5: mux2t1_N
   generic map(N => 32)
     port map(i_S          => s_ALUSrc,
-             i_D0         => s_RegOut2,
+             i_D0         => s_RegRead2,
              i_D1         => s_ExtenderOut,
              o_O          => s_Mux5Out);
 
@@ -426,39 +757,39 @@ begin
   generic map(N => 5)
     port map(i_S          => s_ShiftVar,
              i_D0         => s_Inst(10 downto 6),
-             i_D1         => s_RegOut1(4 downto 0),
+             i_D1         => s_RegRead1(4 downto 0),
              o_O          => s_Mux6Out);
 
   LB_MUX: mux8t1_32
-    port map(i_D0         => x"000000" & s_DMemOut(7 downto 0),
-             i_D1         => x"000000" & s_DMemOut(15 downto 8),
-             i_D2         => x"000000" & s_DMemOut(23 downto 16),
-             i_D3         => x"000000" & s_DMemOut(31 downto 24),
-             i_D4         => s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7) & s_DMemOut(7 downto 0),
-             i_D5         => s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15 downto 8),
-             i_D6         => s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23) & s_DMemOut(23 downto 16),
-             i_D7         => s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31 downto 24),
-             i_S          => s_Signed & s_DMemAddr(1 downto 0),
-             o_O          => s_lb_out);
+  port map(i_D0         => s_lbMux_d0,
+           i_D1         => s_lbMux_d1,
+           i_D2         => s_lbMux_d2,
+           i_D3         => s_lbMux_d3,
+           i_D4         => s_lbMux_d4,
+           i_D5         => s_lbMux_d5,
+           i_D6         => s_lbMux_d6,
+           i_D7         => s_lbMux_d7,
+           i_S          => s_lbMux_sel,
+           o_O          => s_lb_out);
 
-  LH_MUX: mux4t1_32
-    port map(i_D0         => x"0000" & s_DMemOut(15 downto 0),
-             i_D1         => x"0000" & s_DMemOut(31 downto 16),
-             i_D2         => s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15) & s_DMemOut(15 downto 0),
-             i_D3         => s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31) & s_DMemOut(31 downto 16),
-             i_S          => s_Signed & s_DMemAddr(1),
-             o_O          => s_lh_out);
+LH_MUX: mux4t1_32
+  port map(i_D0         => s_lhMux_d0,
+           i_D1         => s_lhMux_d1,
+           i_D2         => s_lhMux_d2,  
+           i_D3         => s_lhMux_d3,  
+           i_S          => s_lhMux_sel, 
+           o_O          => s_lh_out);
 
   LB_Select_Mux: mux2t1_N
   generic map(N => 32)
-    port map(i_S          => s_lb,
-             i_D0         => s_DMemOut,
+    port map(i_S          => s_MEM_WB_lb,
+             i_D0         => s_MEM_WB_DMemOut,
              i_D1         => s_lb_out,
              o_O          => s_lb_mux_out);
 
   LH_Select_Mux: mux2t1_N
   generic map(N => 32)
-    port map(i_S          => s_lh,
+    port map(i_S          => s_MEM_WB_lh,
              i_D0         => s_lb_mux_out,
              i_D1         => s_lh_out,
              o_O          => s_lh_mux_out);
@@ -478,8 +809,8 @@ begin
            w_en           => s_RegWr,
            RST            => iRST,
            CLK            => iCLK,
-           out_1          => s_RegOut1,
-           out_2          => s_RegOut2);
+           out_1          => s_RegRead1,
+           out_2          => s_RegRead2);
 
 end structure;
 
