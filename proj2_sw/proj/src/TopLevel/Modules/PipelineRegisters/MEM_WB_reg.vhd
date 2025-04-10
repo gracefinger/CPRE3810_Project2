@@ -125,8 +125,8 @@ architecture mixed of EX_MEM_reg is
         s_MemtoRegQ     <= '0';
         s_RegWrQ        <= '0';
         s_RegDstQ       <= '0';
-        s_RegWrAddr     <= "00000";
-        s_RegWrData     <= x"00000000";
+        s_RegWrAddrQ    <= "00000";
+        s_RegWrDataQ    <= x"00000000";
         s_HaltQ         <= '0';
         s_DMemAddrQ     <= x"00000000";
         s_DMemOutQ      <= x"00000000";

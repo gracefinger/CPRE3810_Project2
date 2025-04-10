@@ -28,7 +28,6 @@ entity EX_MEM_reg is
          i_DMemWr      : in std_logic;
          i_MemtoReg    : in std_logic;
          i_RegWr       : in std_logic;
-         i_RegDst      : in std_logic;
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
          i_RegWrData   : in std_logic_vector(31 downto 0);
          i_Halt        : in std_logic;
@@ -42,7 +41,6 @@ entity EX_MEM_reg is
          o_DMemWr      : out std_logic;
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
-         o_RegDst      : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
          o_RegWrData   : out std_logic_vector(31 downto 0);
          o_Halt        : out std_logic;
@@ -58,7 +56,6 @@ architecture mixed of EX_MEM_reg is
     signal s_DMemWrD, s_DMemWrQ           : std_logic;
     signal s_MemtoRegD, s_MemtoRegQ       : std_logic;
     signal s_RegWrD, s_RegWrQ             : std_logic;
-    signal s_RegDstD, s_RegDstQ           : std_logic;
     signal s_RegWrAddrD, s_RegWrAddrQ     : std_logic_vector(4 downto 0);
     signal s_RegWrDataD, s_RegWrDataQ     : std_logic_vector(31 downto 0); 
     signal s_HaltD, s_HaltQ               : std_logic;
@@ -74,7 +71,6 @@ architecture mixed of EX_MEM_reg is
     o_DMemWr         <= s_DMemWrQ;
     o_MemtoReg       <= s_MemtoRegQ;
     o_RegWr          <= s_RegWrQ;
-    o_RegDst         <= s_RegDstQ;
     o_RegWrAddr      <= s_RegWrAddrQ;
     o_RegWrData      <= s_RegWrDataQ;
     o_Halt           <= s_HaltQ;
@@ -101,9 +97,6 @@ architecture mixed of EX_MEM_reg is
     with i_w_en select
     s_RegWrD <= i_RegWr when '1',
         s_RegWrQ when others;
-    with i_w_en select
-    s_RegDstD <= i_RegDst when '1',
-        s_RegDstQ when others;
     with i_w_en select
     s_RegWrAddrD <= i_RegWrAddr when '1',
         s_RegWrAddrQ when others;
@@ -134,9 +127,8 @@ architecture mixed of EX_MEM_reg is
         s_DMemWrQ       <= '0';
         s_MemtoRegQ     <= '0';
         s_RegWrQ        <= '0';
-        s_RegDstQ       <= '0';
-        s_RegWrAddr     <= "00000";
-        s_RegWrData     <= x"00000000";
+        s_RegWrAddrQ    <= "00000";
+        s_RegWrDataQ    <= x"00000000";
         s_HaltQ         <= '0';
         s_ALUOutQ       <= x"00000000";
         s_ALUInputBQ    <= x"00000000";
@@ -147,7 +139,6 @@ architecture mixed of EX_MEM_reg is
         s_DMemWrQ       <= s_DMemWrD;       
         s_MemtoRegQ     <= s_MemtoRegD;     
         s_RegWrQ        <= s_RegWrD;        
-        s_RegDstQ       <= s_RegDstD;  
         s_RegWrAddrQ    <= s_RegWrAddrD;
         s_RegWrDataQ    <= s_RegWrDataD;     
         s_HaltQ         <= s_HaltD;  

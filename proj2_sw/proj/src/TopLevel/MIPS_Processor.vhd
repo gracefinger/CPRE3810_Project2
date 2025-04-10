@@ -408,30 +408,26 @@ architecture structure of MIPS_Processor is
     port(i_w_en        : in std_logic;
          i_reset       : in std_logic;
          i_clock       : in std_logic;
-       
+         i_SignedLoad  : in std_logic;
+         i_lb          : in std_logic;
+         i_lh          : in std_logic;
          i_DMemWr      : in std_logic;
          i_MemtoReg    : in std_logic;
          i_RegWr       : in std_logic;
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
          i_RegWrData   : in std_logic_vector(31 downto 0);
-         i_SignedLoad  : in std_logic;
-         i_lb          : in std_logic;
-         i_lh          : in std_logic;
          i_Halt        : in std_logic;
-       
          i_ALUOut      : in std_logic_vector(31 downto 0);
          i_ALUInputB   : in std_logic_vector(31 downto 0);
-       
+         o_SignedLoad  : out std_logic;
+         o_lb          : out std_logic;
+         o_lh          : out std_logic;
          o_DMemWr      : out std_logic;
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
          o_RegWrData   : out std_logic_vector(31 downto 0);
-         o_SignedLoad  : out std_logic;
-         o_lb          : out std_logic;
-         o_lh          : out std_logic;
          o_Halt        : out std_logic;
-         
          o_ALUOut      : out std_logic_vector(31 downto 0);
          o_ALUInputB   : out std_logic_vector(31 downto 0));
   end component;
@@ -618,25 +614,25 @@ begin
   port map(i_w_en        => '1',
            i_reset       => iRST,
            i_clock       => iCLK,
+           i_SignedLoad  => s_ID_EX_SignedLoad,
+           i_lb          => s_ID_EX_lb,
+           i_lh          => s_ID_EX_lh,
            i_DMemWr      => s_ID_EX_DMemWr,
            i_MemtoReg    => s_ID_EX_MemtoReg,
            i_RegWr       => s_ID_EX_RegWr,
            i_RegWrAddr   => s_ID_EX_RegWrAddr,
            i_RegWrData   => s_ID_EX_RegWrData,
-           i_SignedLoad  => s_ID_EX_SignedLoad,
-           i_lb          => s_ID_EX_lb,
-           i_lh          => s_ID_EX_lh,
            i_Halt        => s_ID_EX_Halt,
            i_ALUOut      => s_ALUOut,
            i_ALUInputB   => s_ID_EX_RegRead2,
+           o_SignedLoad  => s_EX_MEM_SignedLoad,
+           o_lb          => s_EX_MEM_lb,
+           o_lh          => s_EX_MEM_lh,
            o_DMemWr      => s_EX_MEM_DMemWr,
            o_MemtoReg    => s_EX_MEM_MemtoReg,
            o_RegWr       => s_EX_MEM_RegWr,
            o_RegWrAddr   => s_EX_MEM_RegWrAddr,
            o_RegWrData   => s_EX_MEM_RegWrData,
-           o_SignedLoad  => s_EX_MEM_SignedLoad,
-           o_lb          => s_EX_MEM_lb,
-           o_lh          => s_EX_MEM_lh,
            o_Halt        => s_EX_MEM_Halt,
            o_ALUOut      => s_EX_MEM_ALUOut,
            o_ALUInputB   => s_EX_MEM_ALUInputB);

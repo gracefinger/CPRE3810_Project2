@@ -59,6 +59,7 @@ architecture structural of fetch is
     signal s_branchAddr        : std_logic_vector(31 downto 0);
     signal s_branchMuxOut      : std_logic_vector(31 downto 0);
     signal s_jrMuxOut          : std_logic_vector(31 downto 0);
+    signal s_branchAddCout     : std_logic_vector(31 downto 0);
 
 begin
     
@@ -73,7 +74,7 @@ begin
         port map(i_A   => i_PCplus4,
                  i_B   => i_ext_imm(29 downto 0) & "00",
                  C_in  => '0',
-                 S_out => s_bAddr,
+                 S_out => s_branchAddr,
                  C_out => s_branchAddCout);
 
     branchMux: mux2t1_N

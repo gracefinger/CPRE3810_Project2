@@ -173,8 +173,8 @@ architecture mixed of ID_EX_reg is
         s_DMemWrQ       <= '0';
         s_MemtoRegQ     <= '0';
         s_RegWrQ        <= '0';
-        s_RegWrAddr     <= "00000";
-        s_RegWrData     <= x"00000000";
+        s_RegWrAddrQ    <= "00000";
+        s_RegWrDataQ    <= x"00000000";
         s_HaltQ         <= '0';
       elsif (rising_edge(i_clock)) then
         s_RegRead1Q     <= s_RegRead1D;     

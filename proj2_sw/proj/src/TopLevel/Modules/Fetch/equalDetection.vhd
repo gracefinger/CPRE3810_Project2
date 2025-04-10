@@ -72,10 +72,10 @@ architecture structural of equalDetection is
 begin
 
     Sub: addSubUnit
-    port map(i_inputA     => i_A;
-             i_inputB     => i_B;
-             i_S          => '1';
-             o_output     => s_result;
+    port map(i_inputA     => i_A,
+             i_inputB     => i_B,
+             i_S          => '1',
+             o_output     => s_result,
              o_overflow   => s_ovfl);
 
     or1   <=  s_result(31) or s_result(30);
