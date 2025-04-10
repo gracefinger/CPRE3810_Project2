@@ -62,7 +62,7 @@ architecture structure of MIPS_Processor is
   signal s_MemtoReg       : std_logic; 
   signal s_DMemRead       : std_logic; 
   signal s_RegDst         : std_logic; 
-  signal s_Overflow       : std_logic;                        -- this signal indicates that the instruction detects overflow
+  signal s_Overflow       : std_logic;     
   signal s_ExtImm         : std_logic; 
   signal s_JumpAndLink    : std_logic; 
   signal s_Jump           : std_logic; 
@@ -130,11 +130,11 @@ architecture structure of MIPS_Processor is
     end component;
 
   component PC is
-      port(i_w_en        : in std_logic;                        -- write enable input
-           i_reset       : in std_logic;                        -- reset input
-           i_clock       : in std_logic;                        -- clock signal
-           i_Data        : in std_logic_vector(31 downto 0);   -- data vector input
-           o_out         : out std_logic_vector(31 downto 0)); -- data vector output
+      port(i_w_en        : in std_logic;                      
+           i_reset       : in std_logic;                      
+           i_clock       : in std_logic;                      
+           i_Data        : in std_logic_vector(31 downto 0);  
+           o_out         : out std_logic_vector(31 downto 0));
   end component;
 
   component controlUnit is
@@ -161,21 +161,7 @@ architecture structure of MIPS_Processor is
          o_lh           : out std_logic);
   end component;
 
-  -- component fetchLogic is
-  --     Port(pc_input      : in  STD_LOGIC_VECTOR (31 downto 0);   -- INPUT: Output from current PC Register
-  --          imem_input    : in  STD_LOGIC_VECTOR (31 downto 0); -- INPUT: Output from Imem for current PC Register
-  --          sign_ext      : in STD_LOGIC_VECTOR (31 downto 0);
-  --          rData_input   : in STD_LOGIC_VECTOR (31 downto 0); -- INPUT: Output from register file from previous instruction
-  --          jump_input    : in STD_LOGIC;                       -- INPUT: Control signal, 1 means its a jump instruction
-  --          jumpR_input   : in STD_LOGIC;                      -- INPUT: Control signal, 1 means its a jump register instruction
-  --          jumpAL_input  : in STD_LOGIC;                     -- INPUT: Control signal, 1 means its a jump and link instruction
-  --          branch_input  : in STD_LOGIC;                   -- INPUT: Control signal, 1 means its a branch if equal instruction
-  --          ALUZero_input : in STD_LOGIC;                    -- INPUT: Output from ALU, ANDed with BEQ and BNE signals for branch instructions
-  --          pc_output     : out STD_LOGIC_VECTOR (31 downto 0);  -- OUTPUT: Whatever needs to be put into PC register next, could be PC+4 or jump destination
-  --          pc4_output    : out STD_LOGIC_VECTOR (31 downto 0));-- OUTPUT: Always outputs PC+4 regardless of instruction for JAL needs
-  -- end component;
-
-  component gracieFetch is
+  component fetch is
     port(i_PC        : in std_logic_vector(31 downto 0);
          i_j         : in std_logic;
          i_jal       : in std_logic;
@@ -192,34 +178,26 @@ architecture structure of MIPS_Processor is
   component ALU is
     port(i_inputA      : in std_logic_vector(31 downto 0);
          i_inputB      : in std_logic_vector(31 downto 0);
-         i_and         : in std_logic; --second input of first mux
-         i_or          : in std_logic; --second input of second mux
-         i_nor         : in std_logic; --second input of fourth mux
-         i_xor         : in std_logic; --second input of third mux
-         i_add         : in std_logic; --first input of first mux
-         i_sub         : in std_logic; --first input of first mux
-         i_sll         : in std_logic; --second input of fifth mux
-         i_srl         : in std_logic; --second input of fifth mux
-         i_sra         : in std_logic; --second input of fifth mux
-         i_slt         : in std_logic; --first input of first mux
-         i_beq         : in std_logic; --first input of first mux
-         i_bne         : in std_logic; --first input of first mux
-         i_lui         : in std_logic; --second input of fifth mux
-         i_default     : in std_logic; --second input of sixth mux
+         i_and         : in std_logic; 
+         i_or          : in std_logic; 
+         i_nor         : in std_logic; 
+         i_xor         : in std_logic; 
+         i_add         : in std_logic; 
+         i_sub         : in std_logic; 
+         i_sll         : in std_logic; 
+         i_srl         : in std_logic; 
+         i_sra         : in std_logic; 
+         i_slt         : in std_logic; 
+         i_beq         : in std_logic; 
+         i_bne         : in std_logic; 
+         i_lui         : in std_logic; 
+         i_default     : in std_logic; 
          i_overflow    : in std_logic;
          i_shamt       : in std_logic_vector(4 downto 0);
          o_overflowOut : out std_logic;
          o_branchFlag      : out std_logic;
          o_output      : out std_logic_vector(31 downto 0));
   end component;
-
-  -- component reg_N is
-  --   port(i_w_en        : in std_logic;                          -- write enable input
-  --        i_reset       : in std_logic;                          -- reset input
-  --        i_clock       : in std_logic;                          -- clock signal
-  --        i_Data        : in std_logic_vector(31 downto 0);      -- data vector input
-  --        o_out         : out std_logic_vector(31 downto 0));    -- data vector output
-  -- end component;
 
   component signExtender_N is
     port(imm      : in std_logic_vector(15 downto 0);
@@ -240,7 +218,7 @@ architecture structure of MIPS_Processor is
   end component;
 
   component mux2t1_N is
-    generic(N : integer := 32); -- Generic of type integer for input/output data width. Default value is 32.
+    generic(N : integer := 32); 
     port(i_S          : in std_logic;
          i_D0         : in std_logic_vector(N-1 downto 0);
          i_D1         : in std_logic_vector(N-1 downto 0);
@@ -343,21 +321,8 @@ begin
            o_Signed       => s_Signed,
            o_lb           => s_lb,
            o_lh           => s_lh);     
-
-  -- FetchUnit: fetchLogic
-  -- port map(pc_input       => s_NextInstAddr,   
-  --          imem_input     => s_Inst,
-  --          sign_ext       => s_ExtenderOut,           
-  --          rData_input    => s_RegOut1,        
-  --          jump_input     => s_Jump,           
-  --          jumpR_input    => s_JumpReg,        
-  --          jumpAL_input   => s_JumpAndLink, 
-  --          branch_input   => s_Branch, -- branch signal from Control         
-  --          ALUZero_input  => s_ALUBranch, -- branch result from ALU                  
-  --          pc_output      => s_NextPC,         
-  --          pc4_output     => s_PC4Const);  
   
-  FetchUnit: gracieFetch
+  FetchUnit: fetch
   port map(i_PC        => s_NextInstAddr,
            i_j         => s_Jump,
            i_jal       => s_JumpAndLink,

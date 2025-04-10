@@ -3,12 +3,10 @@
 -- CPR E 3810 - Spring 2025
 -- Project 1
 -------------------------------------------------------------------------
-
-
--- zeroDetection.vhd
+--
+-- equalDetection.vhd
 -------------------------------------------------------------------------
 -- DESCRIPTION: This file contains a 32-bit zero detection VHDL file.
---
 --
 -- NOTES:
 -- 03/22/25 - Created
@@ -19,12 +17,24 @@ use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
 
 
-entity zeroDetection is 
-    port(i_Data        : in std_logic_vector(31 downto 0);
+entity equalDetection is 
+    port(i_A           : in std_logic_vector(31 downto 0);
+         i_B           : in std_logic_vector(31 downto 0);
          o_isZero      : out std_logic);
-end zeroDetection;
+end equalDetection;
 
-architecture structural of zeroDetection is
+architecture structural of equalDetection is
+
+    component addSubUnit is 
+    port(i_inputA   : in std_logic_vector(31 downto 0);
+         i_inputB   : in std_logic_vector(31 downto 0);
+         i_S        : in std_logic; --0 for add, 1 for sub
+         o_output   : out std_logic_vector(31 downto 0);
+         o_overflow : out std_logic_vector(31 downto 0));
+    end component;
+
+    signal s_result : std_logic_vector(31 downto 0);
+    signal s_ovfl   : std_logic_vector(31 downto 0);
 
     signal or1   : std_logic;
     signal or2   : std_logic;
@@ -61,22 +71,29 @@ architecture structural of zeroDetection is
 
 begin
 
-    or1   <=  i_Data(31) or i_Data(30);
-    or2   <=  i_Data(29) or i_Data(28);
-    or3   <=  i_Data(27) or i_Data(26);
-    or4   <=  i_Data(25) or i_Data(24);
-    or5   <=  i_Data(23) or i_Data(22);
-    or6   <=  i_Data(21) or i_Data(20);
-    or7   <=  i_Data(19) or i_Data(18);
-    or8   <=  i_Data(17) or i_Data(16);
-    or9   <=  i_Data(15) or i_Data(14);
-    or10  <=  i_Data(13) or i_Data(12);
-    or11  <=  i_Data(11) or i_Data(10);
-    or12  <=  i_Data(9) or i_Data(8);
-    or13  <=  i_Data(7) or i_Data(6);
-    or14  <=  i_Data(5) or i_Data(4);
-    or15  <=  i_Data(3) or i_Data(2);
-    or16  <=  i_Data(1) or i_Data(0);
+    Sub: addSubUnit
+    port map(i_inputA     => i_A;
+             i_inputB     => i_B;
+             i_S          => '1';
+             o_output     => s_result;
+             o_overflow   => s_ovfl);
+
+    or1   <=  s_result(31) or s_result(30);
+    or2   <=  s_result(29) or s_result(28);
+    or3   <=  s_result(27) or s_result(26);
+    or4   <=  s_result(25) or s_result(24);
+    or5   <=  s_result(23) or s_result(22);
+    or6   <=  s_result(21) or s_result(20);
+    or7   <=  s_result(19) or s_result(18);
+    or8   <=  s_result(17) or s_result(16);
+    or9   <=  s_result(15) or s_result(14);
+    or10  <=  s_result(13) or s_result(12);
+    or11  <=  s_result(11) or s_result(10);
+    or12  <=  s_result(9) or s_result(8);
+    or13  <=  s_result(7) or s_result(6);
+    or14  <=  s_result(5) or s_result(4);
+    or15  <=  s_result(3) or s_result(2);
+    or16  <=  s_result(1) or s_result(0);
     or17  <=  or1 or or2;
     or18  <=  or3 or or4;
     or19  <=  or5 or or6;

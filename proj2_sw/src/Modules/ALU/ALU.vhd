@@ -16,20 +16,20 @@ entity ALU is
     port(
         i_inputA : in std_logic_vector(31 downto 0);
         i_inputB : in std_logic_vector(31 downto 0);
-        i_and : in std_logic; --second input of first mux
-        i_or  : in std_logic; --second input of second mux
-        i_nor : in std_logic; --second input of fourth mux
-        i_xor : in std_logic; --second input of third mux
-        i_add : in std_logic; --first input of first mux
-        i_sub : in std_logic; --first input of first mux
-        i_sll : in std_logic; --second input of fifth mux
-        i_srl : in std_logic; --second input of fifth mux
-        i_sra : in std_logic; --second input of fifth mux
-        i_slt : in std_logic; --first input of first mux
-        i_beq : in std_logic; --first input of first mux
-        i_bne : in std_logic; --first input of first mux
-        i_lui : in std_logic; --second input of fifth mux
-        i_default : in std_logic; --second input of sixth mux
+        i_and : in std_logic; 
+        i_or  : in std_logic; 
+        i_nor : in std_logic; 
+        i_xor : in std_logic; 
+        i_add : in std_logic; 
+        i_sub : in std_logic; 
+        i_sll : in std_logic; 
+        i_srl : in std_logic; 
+        i_sra : in std_logic; 
+        i_slt : in std_logic; 
+        i_beq : in std_logic; 
+        i_bne : in std_logic; 
+        i_lui : in std_logic; 
+        i_default : in std_logic;
         i_overflow : in std_logic;
         i_shamt : in std_logic_vector(4 downto 0);
         o_overflowOut : out std_logic;
