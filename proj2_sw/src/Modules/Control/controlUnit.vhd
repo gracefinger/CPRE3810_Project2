@@ -2,6 +2,7 @@
 -- Grace Finger
 -- CPR E 3810 - Spring 2025
 -- Project 1
+-- Updated for Project 2
 -------------------------------------------------------------------------
 
 -- controlUnit.vhd
@@ -12,6 +13,7 @@
 --
 -- NOTES:
 -- 03/05/25 - Created
+-- 04/10/25 - Updated for Project 2
 -------------------------------------------------------------------------
 
 library IEEE;
@@ -33,7 +35,8 @@ entity controlUnit is
          o_Jump         : out std_logic;
          o_JumpReg      : out std_logic;
          o_Halt         : out std_logic;
-         o_Branch       : out std_logic;
+         o_Beq          : out std_logic;
+         o_Bne          : out std_logic;
          o_ShiftVar     : out std_logic;
          o_Shift        : out std_logic;
          o_Signed       : out std_logic;
@@ -62,7 +65,8 @@ begin
                             o_Jump          <= '0';    -- not a jump
                             o_JumpReg       <= '0';    -- not a jr
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
                             o_Signed        <= '0';    -- not lb or lh
@@ -83,7 +87,8 @@ begin
                             o_Jump          <= '0';    -- not a jump
                             o_JumpReg       <= '0';    -- not a jr
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
                             o_Signed        <= '0';    -- not lb or lh
@@ -103,7 +108,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
@@ -124,7 +130,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
@@ -145,7 +152,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
@@ -166,7 +174,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
@@ -187,7 +196,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
@@ -208,7 +218,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a ShiftVar
                             o_Shift         <= '1';    -- Shift
@@ -229,7 +240,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a ShiftVar
                             o_Shift         <= '1';    -- Shift
@@ -250,7 +262,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a ShiftVar
                             o_Shift         <= '1';    -- Shift
@@ -271,7 +284,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
@@ -292,7 +306,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
@@ -313,7 +328,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '1';    -- jr
                             o_ShiftVar      <= '0';    -- not a Shift
                             o_Shift         <= '0';    -- not a Shift
@@ -334,7 +350,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '1';    -- ShiftVar
                             o_Shift         <= '1';    -- Shift
@@ -355,7 +372,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '1';    -- ShiftVar
                             o_Shift         <= '1';    -- Shift
@@ -376,7 +394,8 @@ begin
                             o_JumpAndLink   <= '0';    -- not a jal
                             o_Jump          <= '0';    -- not a jump
                             o_Halt          <= '0';    -- not halt
-                            o_Branch        <= '0';    -- not a Branch
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch
                             o_JumpReg       <= '0';    -- not a jr
                             o_ShiftVar      <= '1';    -- ShiftVar
                             o_Shift         <= '1';    -- Shift
@@ -397,7 +416,8 @@ begin
                             o_JumpAndLink   <= '0';   
                             o_Jump          <= '0';   
                             o_Halt          <= '0';   
-                            o_Branch        <= '0';   
+                            o_Beq           <= '0';    -- not a Branch
+                            o_Bne           <= '0';    -- not a Branch  
                             o_JumpReg       <= '0'; 
                             o_Signed        <= '0';    -- not lb or lh
                             o_lb            <= '0';    -- not lb
@@ -418,7 +438,8 @@ begin
             o_JumpAndLink   <= '0';    
             o_Jump          <= '0';    
             o_Halt          <= '1';    
-            o_Branch        <= '0';    
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch    
             o_JumpReg       <= '0';   
             o_ShiftVar      <= '0';
             o_Shift         <= '0';
@@ -439,7 +460,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a Branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -460,7 +482,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a Branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -481,7 +504,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a Branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -502,7 +526,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a Branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -523,7 +548,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a Branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -544,7 +570,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a Branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -565,7 +592,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a Branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -586,7 +614,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a Branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -607,7 +636,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a Branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -616,7 +646,7 @@ begin
             o_lh            <= '0';    -- not lh
             
             when "000100"  => -- beq 
-            o_ALUControl    <= "1010"; -- ALU should perform Branch operation
+            o_ALUControl    <= "1111"; -- default (do nothing)
             o_ALUSrc        <= '0';    -- ALU source B should be from rt
             o_MemtoReg      <= '0';    -- ALU result goes to regFile write port (default)
             o_DMemWr        <= '0';    -- not writing to dmem
@@ -628,7 +658,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '1';    -- Branch
+            o_Beq           <= '1';    -- is a Branch Equal To
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -637,7 +668,7 @@ begin
             o_lh            <= '0';    -- not lh
             
             when "000101"  => -- bne 
-            o_ALUControl    <= "1011"; -- ALU should perform Branch operation
+            o_ALUControl    <= "1111"; -- default (do nothing)
             o_ALUSrc        <= '0';    -- ALU source B should be from rt
             o_MemtoReg      <= '0';    -- ALU result goes to regFile write port (default)
             o_DMemWr        <= '0';    -- not writing to dmem
@@ -649,7 +680,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '1';    -- branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '1';    -- is a Branch Not Equal To
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -670,7 +702,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '1';    -- jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -691,7 +724,8 @@ begin
             o_JumpAndLink   <= '1';    -- jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -712,7 +746,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -733,7 +768,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -754,7 +790,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -775,7 +812,8 @@ begin
             o_JumpAndLink   <= '0';    -- not a jal
             o_Jump          <= '0';    -- not a jump
             o_Halt          <= '0';    -- not halt
-            o_Branch        <= '0';    -- not a branch
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch
             o_JumpReg       <= '0';    -- not a jr
             o_ShiftVar      <= '0';    -- not a Shift
             o_Shift         <= '0';    -- not a Shift
@@ -796,7 +834,8 @@ begin
             o_JumpAndLink   <= '0';   
             o_Jump          <= '0';   
             o_Halt          <= '0';   
-            o_Branch        <= '0';   
+            o_Beq           <= '0';    -- not a Branch
+            o_Bne           <= '0';    -- not a Branch   
             o_JumpReg       <= '0';   
             o_ShiftVar      <= '0';    
             o_Shift         <= '0';   
