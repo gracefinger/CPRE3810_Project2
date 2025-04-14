@@ -462,7 +462,7 @@ architecture structure of MIPS_Processor is
          o_DMemOut     : out std_logic_vector(31 downto 0));
   end component;
 
-  -- Equal Detecetion
+  -- Equal Detection
   component equalDetection is 
     port(i_A           : in std_logic_vector(31 downto 0);
          i_B           : in std_logic_vector(31 downto 0);
