@@ -181,6 +181,8 @@ architecture structure of MIPS_Processor is
   signal s_MEM_WB_Halt       : std_logic; 
   signal s_MEM_WB_DMemAddr   : std_logic_vector(31 downto 0);
   signal s_MEM_WB_DMemOut    : std_logic_vector(31 downto 0);
+  signal s_MEM_WB_jal        : std_logic;
+  signal s_MEM_WB_PCPlus4    : std_logic_vector(31 downto 0);
 
   -- lb and lh mux signals
   signal s_lbMux_d0    : std_logic_vector(31 downto 0);
@@ -446,10 +448,8 @@ architecture structure of MIPS_Processor is
          o_Halt        : out std_logic;
          o_ALUOut      : out std_logic_vector(31 downto 0);
          o_ALUInputB   : out std_logic_vector(31 downto 0);
-         o_jal         : out std_logic_vector(31 downto 0);
-         o_ALUOut      : out std_logic_vector(31 downto 0);
-         o_PCPlus4     : out std_logic_vector(31 downto 0);
-         o_RegRead2    : out std_logic_vector(31 downto 0));
+         o_jal         : out std_logic;
+         o_PCPlus4     : out std_logic_vector(31 downto 0));
   end component;
 
   component MEM_WB_reg is
@@ -468,6 +468,9 @@ architecture structure of MIPS_Processor is
        
          i_DMemAddr    : in std_logic_vector(31 downto 0);
          i_DMemOut     : in std_logic_vector(31 downto 0);
+
+         i_jal         : in std_logic;
+         i_PCPlus4     : in std_logic_vector(31 downto 0);
        
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
@@ -479,7 +482,9 @@ architecture structure of MIPS_Processor is
          o_Halt        : out std_logic;
          
          o_DMemAddr    : out std_logic_vector(31 downto 0);
-         o_DMemOut     : out std_logic_vector(31 downto 0));
+         o_DMemOut     : out std_logic_vector(31 downto 0);
+         o_jal         : out std_logic;
+         o_PCPlus4     : out std_logic_vector(31 downto 0));
   end component;
 
   -- Equal Detection
@@ -504,16 +509,27 @@ begin
   s_lbMux_d1  <= x"000000" & s_MEM_WB_DMemOut(15 downto 8);
   s_lbMux_d2  <= x"000000" & s_MEM_WB_DMemOut(23 downto 16);
   s_lbMux_d3  <= x"000000" & s_MEM_WB_DMemOut(31 downto 24);
-  s_lbMux_d4  <= (31 downto 8 => s_MEM_WB_DMemOut(7)) & s_MEM_WB_DMemOut(7 downto 0);
-  s_lbMux_d5  <= (31 downto 8 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 8);
-  s_lbMux_d6  <= (31 downto 8 => s_MEM_WB_DMemOut(23)) & s_MEM_WB_DMemOut(23 downto 16);
-  s_lbMux_d7  <= (31 downto 8 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 24);
+  --s_lbMux_d4  <= (31 downto 8 => s_MEM_WB_DMemOut(7)) & s_MEM_WB_DMemOut(7 downto 0);
+  --s_lbMux_d5  <= (31 downto 8 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 8);
+  --s_lbMux_d6  <= (31 downto 8 => s_MEM_WB_DMemOut(23)) & s_MEM_WB_DMemOut(23 downto 16);
+  --s_lbMux_d7  <= (31 downto 8 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 24);
+  --s_lbMux_d4 <= (23 downto 0 => s_MEM_WB_DMemOut(7)) & s_MEM_WB_DMemOut(7 downto 0);
+  --s_lbMux_d5  <= (23 downto 0 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 8);
+  --s_lbMux_d6  <= (23 downto 0 => s_MEM_WB_DMemOut(23)) & s_MEM_WB_DMemOut(23 downto 16);
+  --s_lbMux_d7  <= (23 downto 0 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 24);
+  --s_lbMux_d4 <= (24 => s_MEM_WB_DMemOut(7)) & s_MEM_WB_DMemOut(7 downto 0);
+  s_lbMux_d4 <= s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7 downto 0);
+  s_lbMux_d5  <= s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15 downto 8);
+  s_lbMux_d6  <= s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23 downto 16);
+  s_lbMux_d7  <= s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31 downto 24);
   s_lbMux_sel <= s_MEM_WB_SignedLoad & s_MEM_WB_DMemAddr(1 downto 0);
   
   s_lhMux_d0  <= x"0000" & s_MEM_WB_DMemOut(15 downto 0);
   s_lhMux_d1  <= x"0000" & s_MEM_WB_DMemOut(31 downto 16);
-  s_lhMux_d2  <= (31 downto 16 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 0);
-  s_lhMux_d3  <= (31 downto 16 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 16);
+  --s_lhMux_d2  <= (31 downto 16 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 0);
+  --s_lhMux_d3  <= (31 downto 16 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 16);
+  s_lhMux_d2  <= s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15 downto 0);
+  s_lhMux_d3  <= s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31 downto 16);
   s_lhMux_sel <= s_MEM_WB_SignedLoad & s_MEM_WB_DMemAddr(1);
 
   IMem: mem
@@ -636,8 +652,7 @@ begin
            o_jal           => s_ID_EX_jal,
            o_PCPlus4       => s_ID_EX_PCPlus4,
            o_ExtenderOut   => s_ID_EX_ExtenderOut,
-           o_Instr         => s_ID_EX_Instr,
-           );
+           o_Instr         => s_ID_EX_Instr);
 
   EX_MEM_Register: EX_MEM_reg
   port map(i_w_en        => '1',
@@ -676,6 +691,7 @@ begin
            i_clock      => iCLK,
            i_MemtoReg   => s_EX_MEM_MemtoReg,
            i_RegWr      => s_EX_MEM_RegWr,
+           --i_RegDst     =>
            i_RegWrAddr  => s_EX_MEM_RegWrAddr,
            i_RegWrData  => s_EX_MEM_RegWrData,
            i_SignedLoad => s_EX_MEM_SignedLoad,
@@ -684,8 +700,11 @@ begin
            i_Halt       => s_EX_MEM_Halt,
            i_DMemAddr   => s_EX_MEM_ALUOut,
            i_DMemOut    => s_DMemOut,
+           i_jal        => s_EX_MEM_jal,
+           i_PCPlus4    => s_EX_MEM_PCPlus4,
            o_MemtoReg   => s_MEM_WB_MemtoReg,
            o_RegWr      => s_MEM_WB_RegWr,
+           --o_RegDst     =>
            o_RegWrAddr  => s_MEM_WB_RegWrAddr,
            o_RegWrData  => s_MEM_WB_RegWrData,
            o_SignedLoad => s_MEM_WB_SignedLoad,
@@ -693,7 +712,9 @@ begin
            o_lh         => s_MEM_WB_lh,           
            o_Halt       => s_Halt,
            o_DMemAddr   => s_MEM_WB_DMemAddr,
-           o_DMemOut    => s_MEM_WB_DMemOut);
+           o_DMemOut    => s_MEM_WB_DMemOut,
+           o_jal        => s_MEM_WB_jal,
+           o_PCPlus4    => s_MEM_WB_PCPlus4);
 
   SignalDecoder: ALUSignalDecoder
   port map(i_ALUControl  => s_ID_EX_ALUControl,
@@ -770,23 +791,23 @@ begin
 
   Mux4: mux2t1_N
   generic map(N => 32)
-    port map(i_S          => s_Shift,
-             i_D0         => s_RegRead1,
-             i_D1         => s_RegRead2,
+    port map(i_S          => s_ID_EX_Shift,
+             i_D0         => s_ID_EX_RegRead1,
+             i_D1         => s_ID_EX_RegRead2,
              o_O          => s_Mux4Out);
 
   Mux5: mux2t1_N
   generic map(N => 32)
-    port map(i_S          => s_ALUSrc,
-             i_D0         => s_RegRead2,
-             i_D1         => s_ExtenderOut,
+    port map(i_S          => s_ID_EX_ALUSrc,
+             i_D0         => s_ID_EX_RegRead2,
+             i_D1         => s_ID_EX_ExtenderOut,
              o_O          => s_Mux5Out);
 
   Mux6: mux2t1_N
   generic map(N => 5)
-    port map(i_S          => s_ShiftVar,
-             i_D0         => s_Inst(10 downto 6),
-             i_D1         => s_RegRead1(4 downto 0),
+    port map(i_S          => s_ID_EX_ShiftVar,
+             i_D0         => s_ID_EX_Instr(10 downto 6),
+             i_D1         => s_ID_EX_RegRead1(4 downto 0),
              o_O          => s_Mux6Out);
 
   LB_MUX: mux8t1_32
@@ -825,8 +846,8 @@ LH_MUX: mux4t1_32
  
   Mux7: mux2t1_N
   generic map(N => 32)
-    port map(i_S          => s_MemtoReg,
-             i_D0         => s_ALUOut,
+    port map(i_S          => s_MEM_WB_MemtoReg,
+             i_D0         => s_MEM_WB_DMemAddr, --same value as s_ALUOut so it looks weird but i promise its not
              i_D1         => s_lh_mux_out,
              o_O          => s_Mux7Out);
 

@@ -51,7 +51,6 @@ entity EX_MEM_reg is
          o_ALUOut      : out std_logic_vector(31 downto 0);
          o_ALUInputB   : out std_logic_vector(31 downto 0);
          o_jal         : out std_logic;
-         o_ALUOut      : out std_logic_vector(31 downto 0);
          o_PCPlus4     : out std_logic_vector(31 downto 0));
 end EX_MEM_reg;
 
