@@ -79,6 +79,9 @@ architecture structure of MIPS_Processor is
   -- Fetch stage
   signal s_PCplus4        : std_logic_vector(31 downto 0);
   signal s_PCAdderCOut    : std_logic_vector(31 downto 0);
+  signal s_PCMux          : std_logic;
+
+  signal s_MuxedPC        : std_logic_vector(31 downto 0);
 
   -- lb and lh signals
   signal s_lb_out         : std_logic_vector(31 downto 0);
@@ -255,6 +258,7 @@ architecture structure of MIPS_Processor is
          i_bne       : in std_logic;
          i_instr     : in std_logic_vector(31 downto 0);
          i_ext_imm   : in std_logic_vector(31 downto 0);
+         o_PCMux     : out std_logic;
          o_nextPC    : out std_logic_vector(31 downto 0);
          o_PCplus4   : out std_logic_vector(31 downto 0));
   end component;
@@ -532,6 +536,8 @@ begin
   s_lhMux_d3  <= s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31 downto 16);
   s_lhMux_sel <= s_MEM_WB_SignedLoad & s_MEM_WB_DMemAddr(1);
 
+  s_PCMux <= '0';
+
   IMem: mem
     generic map(ADDR_WIDTH => ADDR_WIDTH,
                 DATA_WIDTH => N)
@@ -583,6 +589,13 @@ begin
            i_S          => '0',
            o_output     => s_PCplus4,
            o_overflow   => s_PCAdderCOut);
+
+  PCMux: mux2t1_N
+  generic map(N => 32)
+  port map(i_S          => s_PCMux,
+           i_D0         => s_PCplus4,
+           i_D1         => s_NextPC,
+           o_O          => s_MuxedPC);
   
   FetchUnit: fetch
   port map(i_PCplus4  => s_IF_ID_PCPlus4,
@@ -595,6 +608,7 @@ begin
            i_bne      => s_Bne,
            i_instr    => s_IF_ID_Instr,
            i_ext_imm  => s_ExtenderOut,
+           o_PCMux    => s_PCMux,
            o_nextPC   => s_NextPC,      
            o_PCplus4  => s_PC4Const);
 
@@ -760,7 +774,7 @@ begin
   port map(i_w_en         => '1',
            i_reset        => iRST,
            i_clock        => iCLK,
-           i_Data         => s_NextPC,
+           i_Data         => s_MuxedPC,
            o_out          => s_NextInstAddr);
 
   Extender: signExtender_N
@@ -856,7 +870,7 @@ LH_MUX: mux4t1_32
            rd             => s_MEM_WB_RegWrAddr,
            rs             => s_IF_ID_Instr(25 downto 21),
            rt             => s_IF_ID_Instr(20 downto 16),
-           w_en           => s_RegWr,
+           w_en           => s_MEM_WB_RegWr,
            RST            => iRST,
            CLK            => iCLK,
            out_1          => s_RegRead1,

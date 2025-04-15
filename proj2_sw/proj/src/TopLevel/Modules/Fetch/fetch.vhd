@@ -28,6 +28,7 @@ entity fetch is
          i_bne       : in std_logic;
          i_instr     : in std_logic_vector(31 downto 0);
          i_ext_imm   : in std_logic_vector(31 downto 0);
+         o_PCMux     : out std_logic;
          o_nextPC    : out std_logic_vector(31 downto 0);
          o_PCplus4   : out std_logic_vector(31 downto 0));
 end fetch;
@@ -99,5 +100,6 @@ begin
                  o_O  => o_nextPC);
 
     o_PCplus4  <= i_PCplus4;
+    o_PCMux    <= s_takeJumpAddr or s_takeBranchAddr;
 
 end structural;
