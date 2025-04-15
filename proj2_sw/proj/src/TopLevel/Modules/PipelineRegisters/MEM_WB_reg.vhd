@@ -29,7 +29,7 @@ entity MEM_WB_reg is
          i_RegWr       : in std_logic;
          --i_RegDst      : in std_logic;
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
-         i_RegWrData   : in std_logic_vector(31 downto 0);
+         --i_RegWrData   : in std_logic_vector(31 downto 0);
          i_Halt        : in std_logic;
 
          i_DMemAddr    : in std_logic_vector(31 downto 0);
@@ -45,7 +45,7 @@ entity MEM_WB_reg is
          o_RegWr       : out std_logic;
          --o_RegDst      : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
-         o_RegWrData   : out std_logic_vector(31 downto 0);
+         --o_RegWrData   : out std_logic_vector(31 downto 0);
          o_Halt        : out std_logic;
          
          o_DMemAddr    : out std_logic_vector(31 downto 0);
@@ -62,7 +62,7 @@ architecture mixed of MEM_WB_reg is
     signal s_RegWrD, s_RegWrQ             : std_logic;
     --signal s_RegDstD, s_RegDstQ           : std_logic;
     signal s_RegWrAddrD, s_RegWrAddrQ     : std_logic_vector(4 downto 0);
-    signal s_RegWrDataD, s_RegWrDataQ     : std_logic_vector(31 downto 0); 
+    --signal s_RegWrDataD, s_RegWrDataQ     : std_logic_vector(31 downto 0); 
     signal s_HaltD, s_HaltQ               : std_logic;
     signal s_DMemAddrD, s_DMemAddrQ       : std_logic_vector(31 downto 0);
     signal s_DMemOutD, s_DMemOutQ         : std_logic_vector(31 downto 0);
@@ -78,7 +78,7 @@ architecture mixed of MEM_WB_reg is
     o_RegWr          <= s_RegWrQ;
     --o_RegDst         <= s_RegDstQ;
     o_RegWrAddr      <= s_RegWrAddrQ;
-    o_RegWrData      <= s_RegWrDataQ;
+  --  o_RegWrData      <= s_RegWrDataQ;
     o_Halt           <= s_HaltQ;
     o_DMemAddr       <= s_DMemAddrQ;
     o_DMemOut        <= s_DMemOutQ;
@@ -107,9 +107,9 @@ architecture mixed of MEM_WB_reg is
     with i_w_en select
     s_RegWrAddrD <= i_RegWrAddr when '1',
         s_RegWrAddrQ when others;
-    with i_w_en select
-    s_RegWrDataD <= i_RegWrData when '1',
-        s_RegWrDataQ when others;
+   -- with i_w_en select
+   -- s_RegWrDataD <= i_RegWrData when '1',
+   --     s_RegWrDataQ when others;
     with i_w_en select
     s_HaltD <= i_Halt when '1',
         s_HaltQ when others;
@@ -141,7 +141,7 @@ architecture mixed of MEM_WB_reg is
         s_RegWrQ        <= '0';
         --s_RegDstQ       <= '0';
         s_RegWrAddrQ    <= "00000";
-        s_RegWrDataQ    <= x"00000000";
+       -- s_RegWrDataQ    <= x"00000000";
         s_HaltQ         <= '0';
         s_DMemAddrQ     <= x"00000000";
         s_DMemOutQ      <= x"00000000";
@@ -155,7 +155,7 @@ architecture mixed of MEM_WB_reg is
         s_RegWrQ        <= s_RegWrD;        
         --s_RegDstQ       <= s_RegDstD;   
         s_RegWrAddrQ    <= s_RegWrAddrD;
-        s_RegWrDataQ    <= s_RegWrDataD;       
+       -- s_RegWrDataQ    <= s_RegWrDataD;       
         s_HaltQ         <= s_HaltD; 
         s_DMemAddrQ     <= s_DMemAddrD;
         s_DMemOutQ      <= s_DMemOutD;
