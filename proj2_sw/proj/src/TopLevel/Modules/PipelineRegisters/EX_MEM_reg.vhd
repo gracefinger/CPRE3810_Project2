@@ -34,6 +34,9 @@ entity EX_MEM_reg is
 
          i_ALUOut      : in std_logic_vector(31 downto 0);
          i_ALUInputB   : in std_logic_vector(31 downto 0);
+         
+         i_jal         : in std_logic;
+         i_PCPlus4     : in std_logic_vector(31 downto 0);
 
          o_SignedLoad  : out std_logic;
          o_lb          : out std_logic;
@@ -46,7 +49,10 @@ entity EX_MEM_reg is
          o_Halt        : out std_logic;
          
          o_ALUOut      : out std_logic_vector(31 downto 0);
-         o_ALUInputB   : out std_logic_vector(31 downto 0));
+         o_ALUInputB   : out std_logic_vector(31 downto 0);
+         o_jal         : out std_logic;
+         o_ALUOut      : out std_logic_vector(31 downto 0);
+         o_PCPlus4     : out std_logic_vector(31 downto 0));
 end EX_MEM_reg;
 
 architecture mixed of EX_MEM_reg is
@@ -62,6 +68,9 @@ architecture mixed of EX_MEM_reg is
 
     signal s_ALUOutD, s_ALUOutQ           : std_logic_vector(31 downto 0);
     signal s_ALUInputBD, s_ALUInputBQ     : std_logic_vector(31 downto 0);
+
+    signal s_jalD, s_jalQ                 : std_logic;
+    signal s_PCPlus4D, s_PCPlus4Q         : std_logic_vector(31 downto 0);
   
   begin
   
@@ -77,6 +86,9 @@ architecture mixed of EX_MEM_reg is
 
     o_ALUOut         <= s_ALUOutQ;
     o_ALUInputB      <= s_ALUInputBQ;
+
+    o_jal            <= s_jalQ;
+    o_PCPlus4        <= s_PCPlus4Q;
     
     -- Create a multiplexed input to the FF based on i_WE
     with i_w_en select
@@ -112,7 +124,14 @@ architecture mixed of EX_MEM_reg is
     with i_w_en select
     s_ALUInputBD <= i_ALUInputB when '1',
         s_ALUInputBQ when others;
+    with i_w_en select
+    s_jalD <= i_jal when '1',
+        s_jalQ when others;
+    with i_w_en select
+    s_PCPlus4D <= i_PCPlus4 when '1',
+        s_PCPlus4Q when others;
 
+    
 
     -- This process handles the asyncrhonous reset and
     -- synchronous write. We want to be able to reset 
@@ -132,6 +151,8 @@ architecture mixed of EX_MEM_reg is
         s_HaltQ         <= '0';
         s_ALUOutQ       <= x"00000000";
         s_ALUInputBQ    <= x"00000000";
+        s_jalQ          <= '0';
+        s_PCPlus4Q      <= x"00000000";
       elsif (rising_edge(i_clock)) then    
         s_SignedLoadQ   <= s_SignedLoadD; 
         s_lbQ           <= s_lbD;
@@ -143,7 +164,9 @@ architecture mixed of EX_MEM_reg is
         s_RegWrDataQ    <= s_RegWrDataD;     
         s_HaltQ         <= s_HaltD;  
         s_ALUOutQ       <= s_ALUOutD;
-        s_ALUInputBQ    <= s_ALUInputBD;       
+        s_ALUInputBQ    <= s_ALUInputBD;
+        s_jalQ          <= s_jalD;
+        s_PCPlus4Q      <= s_PCPlus4D;      
       end if;
   
     end process;

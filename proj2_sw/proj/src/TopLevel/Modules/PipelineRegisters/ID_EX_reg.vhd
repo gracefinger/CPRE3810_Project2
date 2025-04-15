@@ -39,6 +39,10 @@ entity ID_EX_reg is
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
          i_RegWrData   : in std_logic_vector(31 downto 0);
          i_Halt        : in std_logic;
+         i_jal         : in std_logic;
+         i_PCPlus4     : in std_logic_vector(31 downto 0);
+         i_ExtenderOut : in std_logic_vector(31 downto 0);
+         i_Instr       : in std_logic_vector(31 downto 0);
 
          o_RegRead1    : out std_logic_vector(31 downto 0);
          o_RegRead2    : out std_logic_vector(31 downto 0);
@@ -56,7 +60,11 @@ entity ID_EX_reg is
          o_RegWr       : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
          o_RegWrData   : out std_logic_vector(31 downto 0);
-         o_Halt        : out std_logic);
+         o_Halt        : out std_logic;
+         o_jal         : out std_logic;
+         o_PCPlus4     : out std_logic_vector(31 downto 0);
+         o_ExtenderOut : out std_logic_vector(31 downto 0);
+         o_Instr       : out std_logic_vector(31 downto 0));
 end ID_EX_reg;
 
 architecture mixed of ID_EX_reg is
@@ -77,6 +85,10 @@ architecture mixed of ID_EX_reg is
     signal s_RegWrAddrD, s_RegWrAddrQ     : std_logic_vector(4 downto 0);
     signal s_RegWrDataD, s_RegWrDataQ     : std_logic_vector(31 downto 0); 
     signal s_HaltD, s_HaltQ               : std_logic;
+    signal s_jalD, s_jalQ                 : std_logic;
+    signal s_PCPlus4D, s_PCPlus4Q         : std_logic_vector(31 downto 0);
+    signal s_ExtenderOutD, s_ExtenderOutQ : std_logic_vector(31 downto 0);
+    signal s_InstrD, s_InstrQ             : std_logic_vector(31 downto 0);
   
   begin
   
@@ -97,6 +109,10 @@ architecture mixed of ID_EX_reg is
     o_RegWrAddr      <= s_RegWrAddrQ;
     o_RegWrData      <= s_RegWrDataQ;
     o_Halt           <= s_HaltQ;
+    o_jal            <= s_jalQ;
+    o_PCPlus4        <= s_PCPlus4Q;
+    o_ExtenderOut    <= s_ExtenderOutQ;
+    o_Instr          <= s_InstrQ;
     
     -- Create a multiplexed input to the FF based on i_WE       
     with i_w_en select
@@ -150,7 +166,18 @@ architecture mixed of ID_EX_reg is
     with i_w_en select
     s_HaltD <= i_Halt when '1',
         s_HaltQ when others;
-
+    with i_w_en select
+    s_jalD <= i_jal when '1',
+        s_jalQ when others;
+    with i_w_en select
+    s_PCPlus4D <= i_PCPlus4 when '1',
+        s_PCPlus4Q when others;
+    with i_w_en select
+    s_ExtenderOutD <= i_ExtenderOut when '1',
+        s_ExtenderOutQ when others;
+    with i_w_en select
+    s_InstrD <= i_Instr when '1',
+        s_InstrQ when others;
 
     -- This process handles the asyncrhonous reset and
     -- synchronous write. We want to be able to reset 
@@ -176,6 +203,10 @@ architecture mixed of ID_EX_reg is
         s_RegWrAddrQ    <= "00000";
         s_RegWrDataQ    <= x"00000000";
         s_HaltQ         <= '0';
+        s_jalQ          <= '0';
+        s_PCPlus4Q      <= x"00000000";
+        s_ExtenderOutQ  <= x"00000000";
+        s_InstrQ        <= x"00000000";
       elsif (rising_edge(i_clock)) then
         s_RegRead1Q     <= s_RegRead1D;     
         s_RegRead2Q     <= s_RegRead2D;     
@@ -192,8 +223,12 @@ architecture mixed of ID_EX_reg is
         s_MemtoRegQ     <= s_MemtoRegD;     
         s_RegWrQ        <= s_RegWrD;  
         s_RegWrAddrQ    <= s_RegWrAddrD;
-        s_RegWrDataQ    <= s_RegWrDataD;      
-        s_HaltQ         <= s_HaltD;         
+        s_RegWrDataQ    <= s_RegWrDataD;    
+        s_HaltQ         <= s_HaltD;
+        s_jalQ          <= s_jalD;
+        s_PCPlus4Q      <= s_PCPlus4D;
+        s_ExtenderOutQ  <= s_ExtenderOutD;
+        s_InstrQ        <= s_InstrD;         
       end if;
   
     end process;
