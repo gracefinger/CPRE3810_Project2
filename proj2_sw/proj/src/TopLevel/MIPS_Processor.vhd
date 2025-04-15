@@ -877,7 +877,7 @@ LH_MUX: mux4t1_32
            rt             => s_IF_ID_Instr(20 downto 16),
            w_en           => s_MEM_WB_RegWr,
            RST            => iRST,
-           CLK            => not iCLK,
+           CLK            => iCLK,
            out_1          => s_RegRead1,
            out_2          => s_RegRead2);
 
