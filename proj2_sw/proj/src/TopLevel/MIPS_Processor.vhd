@@ -62,6 +62,7 @@ architecture structure of MIPS_Processor is
   signal s_MemtoReg       : std_logic; 
   signal s_DMemRead       : std_logic; 
   signal s_RegDst         : std_logic; 
+  signal s_ControlRegWr   : std_logic;
   signal s_Overflow       : std_logic;     
   signal s_ExtImm         : std_logic; 
   signal s_JumpAndLink    : std_logic; 
@@ -92,6 +93,9 @@ architecture structure of MIPS_Processor is
   -- Fetch out
   signal s_NextPC       : std_logic_vector(31 downto 0);
   signal s_PC4Const     : std_logic_vector(31 downto 0);
+
+  --Decode
+  signal s_DecodeRegWrAddr : std_logic_vector(4 downto 0);
 
   -- Register File out
   signal s_RegRead1        : std_logic_vector(31 downto 0);
@@ -567,7 +571,7 @@ begin
            o_MemtoReg     => s_MemtoReg,    
            o_DMemWr       => s_DMemWr,   
            o_DMemRead     => s_DMemRead,    
-           o_RegWr        => s_RegWr,    
+           o_RegWr        => s_ControlRegWr,    
            o_RegDst       => s_RegDst,      
            o_Overflow     => s_Overflow,    
            o_ExtImm       => s_ExtImm,      
@@ -643,8 +647,8 @@ begin
            i_lh            => s_lh,
            i_DMemWr        => s_DMemWr,
            i_MemtoReg      => s_MemtoReg,
-           i_RegWr         => s_RegWr,
-           i_RegWrAddr     => s_RegWrAddr,
+           i_RegWr         => s_ControlRegWr,
+           i_RegWrAddr     => s_DecodeRegWrAddr,
            --i_RegWrData     => s_RegWrData,
            i_Halt          => s_ControlHalt,
            i_jal           => s_JumpAndLink,
@@ -799,7 +803,7 @@ begin
     port map(i_S          => s_JumpAndLink,
              i_D0         => s_Mux1Out,
              i_D1         => "11111",
-             o_O          => s_RegWrAddr); 
+             o_O          => s_DecodeRegWrAddr); 
 
   Mux3: mux2t1_N
   generic map(N => 32)
@@ -870,14 +874,17 @@ LH_MUX: mux4t1_32
              i_D1         => s_lh_mux_out,
              o_O          => s_Mux7Out);
 
+  s_RegWrAddr <= s_MEM_WB_RegWrAddr;
+  s_RegWr  <= s_MEM_WB_RegWr;
+
   RegisterFile: regFile
   port map(i_data         => s_RegWrData,
-           rd             => s_MEM_WB_RegWrAddr,
+           rd             => s_RegWrAddr,
            rs             => s_IF_ID_Instr(25 downto 21),
            rt             => s_IF_ID_Instr(20 downto 16),
-           w_en           => s_MEM_WB_RegWr,
+           w_en           => s_RegWr,
            RST            => iRST,
-           CLK            => iCLK,
+           CLK            => not iCLK,
            out_1          => s_RegRead1,
            out_2          => s_RegRead2);
 
