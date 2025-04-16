@@ -62,6 +62,7 @@ architecture structure of MIPS_Processor is
   signal s_MemtoReg       : std_logic; 
   signal s_DMemRead       : std_logic; 
   signal s_RegDst         : std_logic; 
+  signal s_ControlRegWr   : std_logic;
   signal s_Overflow       : std_logic;     
   signal s_ExtImm         : std_logic; 
   signal s_JumpAndLink    : std_logic; 
@@ -92,6 +93,9 @@ architecture structure of MIPS_Processor is
   -- Fetch out
   signal s_NextPC       : std_logic_vector(31 downto 0);
   signal s_PC4Const     : std_logic_vector(31 downto 0);
+
+  --Decode
+  signal s_DecodeRegWrAddr : std_logic_vector(4 downto 0);
 
   -- Register File out
   signal s_RegRead1        : std_logic_vector(31 downto 0);
@@ -151,7 +155,7 @@ architecture structure of MIPS_Processor is
   signal s_ID_EX_MemtoReg    : std_logic;
   signal s_ID_EX_RegWr       : std_logic;
   signal s_ID_EX_RegWrAddr   : std_logic_vector(4 downto 0);
-  signal s_ID_EX_RegWrData   : std_logic_vector(31 downto 0);
+  --signal s_ID_EX_RegWrData   : std_logic_vector(31 downto 0);
   signal s_ID_EX_Halt        : std_logic;
   signal s_ID_EX_jal         : std_logic;
   signal s_ID_EX_PCPlus4     : std_logic_vector(31 downto 0);
@@ -163,7 +167,7 @@ architecture structure of MIPS_Processor is
   signal s_EX_MEM_MemtoReg   : std_logic;
   signal s_EX_MEM_RegWr      : std_logic;
   signal s_EX_MEM_RegWrAddr  : std_logic_vector(4 downto 0);
-  signal s_EX_MEM_RegWrData  : std_logic_vector(31 downto 0);
+  --signal s_EX_MEM_RegWrData  : std_logic_vector(31 downto 0);
   signal s_EX_MEM_SignedLoad : std_logic;
   signal s_EX_MEM_lb         : std_logic;
   signal s_EX_MEM_lh         : std_logic;
@@ -177,7 +181,7 @@ architecture structure of MIPS_Processor is
   signal s_MEM_WB_MemtoReg   : std_logic;
   signal s_MEM_WB_RegWr      : std_logic;
   signal s_MEM_WB_RegWrAddr  : std_logic_vector(4 downto 0);
-  signal s_MEM_WB_RegWrData  : std_logic_vector(31 downto 0);
+  --signal s_MEM_WB_RegWrData  : std_logic_vector(31 downto 0);
   signal s_MEM_WB_SignedLoad : std_logic;
   signal s_MEM_WB_lb         : std_logic;
   signal s_MEM_WB_lh         : std_logic;
@@ -394,7 +398,7 @@ architecture structure of MIPS_Processor is
          i_MemtoReg    : in std_logic;
          i_RegWr       : in std_logic;
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
-         i_RegWrData   : in std_logic_vector(31 downto 0);
+         --i_RegWrData   : in std_logic_vector(31 downto 0);
          i_Halt        : in std_logic;
          i_jal         : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
@@ -416,7 +420,7 @@ architecture structure of MIPS_Processor is
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
-         o_RegWrData   : out std_logic_vector(31 downto 0);
+         --o_RegWrData   : out std_logic_vector(31 downto 0);
          o_Halt        : out std_logic;
          o_jal         : out std_logic;
          o_PCPlus4     : out std_logic_vector(31 downto 0);
@@ -435,7 +439,7 @@ architecture structure of MIPS_Processor is
          i_MemtoReg    : in std_logic;
          i_RegWr       : in std_logic;
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
-         i_RegWrData   : in std_logic_vector(31 downto 0);
+         --i_RegWrData   : in std_logic_vector(31 downto 0);
          i_Halt        : in std_logic;
          i_ALUOut      : in std_logic_vector(31 downto 0);
          i_ALUInputB   : in std_logic_vector(31 downto 0);
@@ -448,7 +452,7 @@ architecture structure of MIPS_Processor is
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
-         o_RegWrData   : out std_logic_vector(31 downto 0);
+         --o_RegWrData   : out std_logic_vector(31 downto 0);
          o_Halt        : out std_logic;
          o_ALUOut      : out std_logic_vector(31 downto 0);
          o_ALUInputB   : out std_logic_vector(31 downto 0);
@@ -464,7 +468,7 @@ architecture structure of MIPS_Processor is
          i_MemtoReg    : in std_logic;
          i_RegWr       : in std_logic;
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
-         i_RegWrData   : in std_logic_vector(31 downto 0);
+         --i_RegWrData   : in std_logic_vector(31 downto 0);
          i_SignedLoad  : in std_logic;
          i_lb          : in std_logic;
          i_lh          : in std_logic;
@@ -479,7 +483,7 @@ architecture structure of MIPS_Processor is
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
-         o_RegWrData   : out std_logic_vector(31 downto 0);
+         --o_RegWrData   : out std_logic_vector(31 downto 0);
          o_SignedLoad  : out std_logic;
          o_lb          : out std_logic;
          o_lh          : out std_logic;
@@ -567,7 +571,7 @@ begin
            o_MemtoReg     => s_MemtoReg,    
            o_DMemWr       => s_DMemWr,   
            o_DMemRead     => s_DMemRead,    
-           o_RegWr        => s_RegWr,    
+           o_RegWr        => s_ControlRegWr,    
            o_RegDst       => s_RegDst,      
            o_Overflow     => s_Overflow,    
            o_ExtImm       => s_ExtImm,      
@@ -612,6 +616,11 @@ begin
            o_nextPC   => s_NextPC,      
            o_PCplus4  => s_PC4Const);
 
+  EqDet: equalDetection
+  port map(i_A       => s_RegRead1,
+           i_B       => s_RegRead2,
+           o_isZero  => s_Zero);
+
   IF_ID_Register: IF_ID_reg
   port map(i_w_en    => '1',
            i_reset   => iRST,
@@ -638,9 +647,9 @@ begin
            i_lh            => s_lh,
            i_DMemWr        => s_DMemWr,
            i_MemtoReg      => s_MemtoReg,
-           i_RegWr         => s_RegWr,
-           i_RegWrAddr     => s_RegWrAddr,
-           i_RegWrData     => s_RegWrData,
+           i_RegWr         => s_ControlRegWr,
+           i_RegWrAddr     => s_DecodeRegWrAddr,
+           --i_RegWrData     => s_RegWrData,
            i_Halt          => s_ControlHalt,
            i_jal           => s_JumpAndLink,
            i_PCPlus4       => s_IF_ID_PCPlus4,
@@ -661,7 +670,7 @@ begin
            o_MemtoReg      => s_ID_EX_MemtoReg,
            o_RegWr         => s_ID_EX_RegWr,
            o_RegWrAddr     => s_ID_EX_RegWrAddr,
-           o_RegWrData     => s_ID_EX_RegWrData,
+           --o_RegWrData     => s_ID_EX_RegWrData,
            o_Halt          => s_ID_EX_Halt,
            o_jal           => s_ID_EX_jal,
            o_PCPlus4       => s_ID_EX_PCPlus4,
@@ -679,7 +688,7 @@ begin
            i_MemtoReg    => s_ID_EX_MemtoReg,
            i_RegWr       => s_ID_EX_RegWr,
            i_RegWrAddr   => s_ID_EX_RegWrAddr,
-           i_RegWrData   => s_ID_EX_RegWrData,
+           --i_RegWrData   => s_ID_EX_RegWrData,
            i_Halt        => s_ID_EX_Halt,
            i_ALUOut      => s_ALUOut,
            i_ALUInputB   => s_ID_EX_RegRead2,
@@ -692,7 +701,7 @@ begin
            o_MemtoReg    => s_EX_MEM_MemtoReg,
            o_RegWr       => s_EX_MEM_RegWr,
            o_RegWrAddr   => s_EX_MEM_RegWrAddr,
-           o_RegWrData   => s_EX_MEM_RegWrData,
+           --o_RegWrData   => s_EX_MEM_RegWrData,
            o_Halt        => s_EX_MEM_Halt,
            o_ALUOut      => s_EX_MEM_ALUOut,
            o_ALUInputB   => s_EX_MEM_ALUInputB,
@@ -707,7 +716,7 @@ begin
            i_RegWr      => s_EX_MEM_RegWr,
            --i_RegDst     =>
            i_RegWrAddr  => s_EX_MEM_RegWrAddr,
-           i_RegWrData  => s_EX_MEM_RegWrData,
+           --i_RegWrData  => s_EX_MEM_RegWrData,
            i_SignedLoad => s_EX_MEM_SignedLoad,
            i_lb         => s_EX_MEM_lb,
            i_lh         => s_EX_MEM_lh,
@@ -720,7 +729,7 @@ begin
            o_RegWr      => s_MEM_WB_RegWr,
            --o_RegDst     =>
            o_RegWrAddr  => s_MEM_WB_RegWrAddr,
-           o_RegWrData  => s_MEM_WB_RegWrData,
+           --o_RegWrData  => s_MEM_WB_RegWrData,
            o_SignedLoad => s_MEM_WB_SignedLoad,
            o_lb         => s_MEM_WB_lb,
            o_lh         => s_MEM_WB_lh,           
@@ -794,7 +803,7 @@ begin
     port map(i_S          => s_JumpAndLink,
              i_D0         => s_Mux1Out,
              i_D1         => "11111",
-             o_O          => s_RegWrAddr); 
+             o_O          => s_DecodeRegWrAddr); 
 
   Mux3: mux2t1_N
   generic map(N => 32)
@@ -865,12 +874,15 @@ LH_MUX: mux4t1_32
              i_D1         => s_lh_mux_out,
              o_O          => s_Mux7Out);
 
+  s_RegWrAddr <= s_MEM_WB_RegWrAddr;
+  s_RegWr  <= s_MEM_WB_RegWr;
+
   RegisterFile: regFile
   port map(i_data         => s_RegWrData,
-           rd             => s_MEM_WB_RegWrAddr,
+           rd             => s_RegWrAddr,
            rs             => s_IF_ID_Instr(25 downto 21),
            rt             => s_IF_ID_Instr(20 downto 16),
-           w_en           => s_MEM_WB_RegWr,
+           w_en           => s_RegWr,
            RST            => iRST,
            CLK            => not iCLK,
            out_1          => s_RegRead1,
