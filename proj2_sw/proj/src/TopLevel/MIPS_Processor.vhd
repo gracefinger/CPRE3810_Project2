@@ -80,7 +80,7 @@ architecture structure of MIPS_Processor is
   -- Fetch stage
   signal s_PCplus4        : std_logic_vector(31 downto 0);
   signal s_PCAdderCOut    : std_logic_vector(31 downto 0);
-  signal s_PCMux          : std_logic;
+  signal s_PCMux          : std_logic := '0';
 
   signal s_MuxedPC        : std_logic_vector(31 downto 0);
 
@@ -207,6 +207,8 @@ architecture structure of MIPS_Processor is
   signal s_lhMux_d2    : std_logic_vector(31 downto 0);
   signal s_lhMux_d3    : std_logic_vector(31 downto 0);
   signal s_lhMux_sel   : std_logic_vector(1 downto 0);
+
+  signal s_DecodeDMemWr : std_logic;
 
   component mem is
     generic(ADDR_WIDTH : integer;
@@ -510,8 +512,8 @@ begin
       iInstAddr when others;
 
   oALUOut     <=  s_ALUOut;
-  s_DMemAddr  <=  s_ALUOut;
-  s_DMemData  <=  s_RegRead2;
+  s_DMemAddr  <=  s_EX_MEM_ALUOut;
+  s_DMemData  <=  s_EX_MEM_ALUInputB;
 
   s_lbMux_d0  <= x"000000" & s_MEM_WB_DMemOut(7 downto 0);
   s_lbMux_d1  <= x"000000" & s_MEM_WB_DMemOut(15 downto 8);
@@ -540,7 +542,7 @@ begin
   s_lhMux_d3  <= s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31 downto 16);
   s_lhMux_sel <= s_MEM_WB_SignedLoad & s_MEM_WB_DMemAddr(1);
 
-  s_PCMux <= '0';
+  -- s_PCMux <= '0';
 
   IMem: mem
     generic map(ADDR_WIDTH => ADDR_WIDTH,
@@ -551,6 +553,8 @@ begin
              we   => iInstLd,
              q    => s_Inst);
   
+  s_DMemWr <= s_EX_MEM_DMemWr;
+
   DMem: mem
     generic map(ADDR_WIDTH => ADDR_WIDTH,
                 DATA_WIDTH => N)
@@ -569,7 +573,7 @@ begin
            o_ALUControl   => s_ALUControl,  
            o_ALUSrc       => s_ALUSrc,      
            o_MemtoReg     => s_MemtoReg,    
-           o_DMemWr       => s_DMemWr,   
+           o_DMemWr       => s_DecodeDMemWr,   
            o_DMemRead     => s_DMemRead,    
            o_RegWr        => s_ControlRegWr,    
            o_RegDst       => s_RegDst,      
@@ -645,7 +649,7 @@ begin
            i_SignedLoad    => s_Signed,
            i_lb            => s_lb,
            i_lh            => s_lh,
-           i_DMemWr        => s_DMemWr,
+           i_DMemWr        => s_DecodeDMemWr,
            i_MemtoReg      => s_MemtoReg,
            i_RegWr         => s_ControlRegWr,
            i_RegWrAddr     => s_DecodeRegWrAddr,
@@ -807,9 +811,9 @@ begin
 
   Mux3: mux2t1_N
   generic map(N => 32)
-    port map(i_S          => s_JumpAndLink,
+    port map(i_S          => s_MEM_WB_jal,
              i_D0         => s_Mux7Out,
-             i_D1         => s_PC4Const,
+             i_D1         => s_MEM_WB_PCPlus4,
              o_O          => s_RegWrData); 
 
   Mux4: mux2t1_N

@@ -100,6 +100,6 @@ begin
                  o_O  => o_nextPC);
 
     o_PCplus4  <= i_PCplus4;
-    o_PCMux    <= s_takeJumpAddr or s_takeBranchAddr;
+    o_PCMux    <= s_takeJumpAddr or s_takeBranchAddr or i_jr;
 
 end structural;
