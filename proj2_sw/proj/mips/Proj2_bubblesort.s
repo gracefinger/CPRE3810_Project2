@@ -27,6 +27,7 @@ loopBody:
    addiu $t5, $t4, 4   # t5 = *array[j+1]
    lw $s4, 0($t4)  # s4 = &array[j]
    nop
+   nop
    lw $s5, 0($t5)  # s5 = &array[j+1]
    nop
    nop
