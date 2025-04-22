@@ -24,7 +24,7 @@ end tb_sw_IF_ID_reg;
 architecture behavior of tb_sw_IF_ID_reg is
     constant cCLK_PER : time := gCLK_HPER * 2;
 
-    component IF_ID_reg is
+    component IF_ID_reg_sw is
         port(i_w_en        : in std_logic;
              i_reset       : in std_logic;
              i_clock       : in std_logic;
@@ -43,7 +43,7 @@ architecture behavior of tb_sw_IF_ID_reg is
 
 begin
 
-  DUT: IF_ID_reg
+  DUT: IF_ID_reg_sw
   port map(i_w_en     => s_i_w_en,
            i_reset    => RST,
            i_clock    => CLK,

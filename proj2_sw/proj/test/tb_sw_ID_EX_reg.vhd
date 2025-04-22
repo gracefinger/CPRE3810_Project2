@@ -24,7 +24,7 @@ end tb_ID_EX_reg;
 architecture behavior of  tb_ID_EX_reg is
     constant cCLK_PER : time := gCLK_HPER * 2;
 
-    component ID_EX_reg is
+    component ID_EX_reg_sw is
         port(i_w_en        : in std_logic;
              i_reset       : in std_logic;
              i_clock       : in std_logic;
@@ -119,7 +119,7 @@ architecture behavior of  tb_ID_EX_reg is
 
 begin
 
-  DUT: ID_EX_reg
+  DUT: ID_EX_reg_sw
   port map(i_w_en          => s_i_w_en,
            i_reset         => RST,       
            i_clock         => CLK,       
