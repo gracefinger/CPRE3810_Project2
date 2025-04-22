@@ -4,7 +4,7 @@
 -- Project 2
 -------------------------------------------------------------------------
 
--- EX_MEM_reg.vhd
+-- MEM_WB_reg_sw.vhd
 -------------------------------------------------------------------------
 -- DESCRIPTION: This file contains a structural implementation of
 -- an N-bit register utilizing N D Flip Flops with parallel
@@ -17,7 +17,7 @@
 library IEEE;
 use IEEE.std_logic_1164.all;
 
-entity EX_MEM_reg is
+entity MEM_WB_reg_sw is
     port(i_w_en        : in std_logic;
          i_reset       : in std_logic;
          i_clock       : in std_logic;
@@ -25,49 +25,47 @@ entity EX_MEM_reg is
          i_SignedLoad  : in std_logic;
          i_lb          : in std_logic;
          i_lh          : in std_logic;
-         i_DMemWr      : in std_logic;
          i_MemtoReg    : in std_logic;
          i_RegWr       : in std_logic;
+         --i_RegDst      : in std_logic;
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
          --i_RegWrData   : in std_logic_vector(31 downto 0);
          i_Halt        : in std_logic;
 
-         i_ALUOut      : in std_logic_vector(31 downto 0);
-         i_ALUInputB   : in std_logic_vector(31 downto 0);
-         
+         i_DMemAddr    : in std_logic_vector(31 downto 0);
+         i_DMemOut     : in std_logic_vector(31 downto 0);
+
          i_jal         : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
 
          o_SignedLoad  : out std_logic;
          o_lb          : out std_logic;
          o_lh          : out std_logic;
-         o_DMemWr      : out std_logic;
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
+         --o_RegDst      : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
          --o_RegWrData   : out std_logic_vector(31 downto 0);
          o_Halt        : out std_logic;
          
-         o_ALUOut      : out std_logic_vector(31 downto 0);
-         o_ALUInputB   : out std_logic_vector(31 downto 0);
+         o_DMemAddr    : out std_logic_vector(31 downto 0);
+         o_DMemOut     : out std_logic_vector(31 downto 0);
          o_jal         : out std_logic;
          o_PCPlus4     : out std_logic_vector(31 downto 0));
-end EX_MEM_reg;
+end MEM_WB_reg_sw;
 
-architecture mixed of EX_MEM_reg is
+architecture mixed of MEM_WB_reg_sw is
     signal s_SignedLoadD, s_SignedLoadQ   : std_logic;
     signal s_lbD, s_lbQ                   : std_logic;
     signal s_lhD, s_lhQ                   : std_logic;
-    signal s_DMemWrD, s_DMemWrQ           : std_logic;
     signal s_MemtoRegD, s_MemtoRegQ       : std_logic;
     signal s_RegWrD, s_RegWrQ             : std_logic;
+    --signal s_RegDstD, s_RegDstQ           : std_logic;
     signal s_RegWrAddrD, s_RegWrAddrQ     : std_logic_vector(4 downto 0);
-   -- signal s_RegWrDataD, s_RegWrDataQ     : std_logic_vector(31 downto 0); 
+    --signal s_RegWrDataD, s_RegWrDataQ     : std_logic_vector(31 downto 0); 
     signal s_HaltD, s_HaltQ               : std_logic;
-
-    signal s_ALUOutD, s_ALUOutQ           : std_logic_vector(31 downto 0);
-    signal s_ALUInputBD, s_ALUInputBQ     : std_logic_vector(31 downto 0);
-
+    signal s_DMemAddrD, s_DMemAddrQ       : std_logic_vector(31 downto 0);
+    signal s_DMemOutD, s_DMemOutQ         : std_logic_vector(31 downto 0);
     signal s_jalD, s_jalQ                 : std_logic;
     signal s_PCPlus4D, s_PCPlus4Q         : std_logic_vector(31 downto 0);
   
@@ -76,16 +74,14 @@ architecture mixed of EX_MEM_reg is
     o_SignedLoad     <= s_SignedLoadQ;
     o_lb             <= s_lbQ;
     o_lh             <= s_lhQ;
-    o_DMemWr         <= s_DMemWrQ;
     o_MemtoReg       <= s_MemtoRegQ;
     o_RegWr          <= s_RegWrQ;
+    --o_RegDst         <= s_RegDstQ;
     o_RegWrAddr      <= s_RegWrAddrQ;
-   -- o_RegWrData      <= s_RegWrDataQ;
+  --  o_RegWrData      <= s_RegWrDataQ;
     o_Halt           <= s_HaltQ;
-
-    o_ALUOut         <= s_ALUOutQ;
-    o_ALUInputB      <= s_ALUInputBQ;
-
+    o_DMemAddr       <= s_DMemAddrQ;
+    o_DMemOut        <= s_DMemOutQ;
     o_jal            <= s_jalQ;
     o_PCPlus4        <= s_PCPlus4Q;
     
@@ -100,29 +96,29 @@ architecture mixed of EX_MEM_reg is
     s_lhD <= i_lh when '1',
         s_lhQ when others;
     with i_w_en select
-    s_DMemWrD <= i_DMemWr when '1',
-        s_DMemWrQ when others;
-    with i_w_en select
     s_MemtoRegD <= i_MemtoReg when '1',
         s_MemtoRegQ when others;
     with i_w_en select
     s_RegWrD <= i_RegWr when '1',
         s_RegWrQ when others;
+    --with i_w_en select
+    --s_RegDstD <= i_RegDst when '1',
+        --s_RegDstQ when others;
     with i_w_en select
     s_RegWrAddrD <= i_RegWrAddr when '1',
         s_RegWrAddrQ when others;
    -- with i_w_en select
    -- s_RegWrDataD <= i_RegWrData when '1',
-    --    s_RegWrDataQ when others;
+   --     s_RegWrDataQ when others;
     with i_w_en select
     s_HaltD <= i_Halt when '1',
         s_HaltQ when others;
     with i_w_en select
-    s_ALUOutD <= i_ALUOut when '1',
-        s_ALUOutQ when others;
+    s_DMemAddrD <= i_DMemAddr when '1',
+        s_DMemAddrQ when others;
     with i_w_en select
-    s_ALUInputBD <= i_ALUInputB when '1',
-        s_ALUInputBQ when others;
+    s_DMemOutD <= i_DMemOut when '1',
+        s_DMemOutQ when others;
     with i_w_en select
     s_jalD <= i_jal when '1',
         s_jalQ when others;
@@ -130,7 +126,6 @@ architecture mixed of EX_MEM_reg is
     s_PCPlus4D <= i_PCPlus4 when '1',
         s_PCPlus4Q when others;
 
-    
 
     -- This process handles the asyncrhonous reset and
     -- synchronous write. We want to be able to reset 
@@ -142,30 +137,30 @@ architecture mixed of EX_MEM_reg is
         s_SignedLoadQ   <= '0';
         s_lbQ           <= '0';
         s_lhQ           <= '0';
-        s_DMemWrQ       <= '0';
         s_MemtoRegQ     <= '0';
         s_RegWrQ        <= '0';
+        --s_RegDstQ       <= '0';
         s_RegWrAddrQ    <= "00000";
-    --    s_RegWrDataQ    <= x"00000000";
+       -- s_RegWrDataQ    <= x"00000000";
         s_HaltQ         <= '0';
-        s_ALUOutQ       <= x"00000000";
-        s_ALUInputBQ    <= x"00000000";
+        s_DMemAddrQ     <= x"00000000";
+        s_DMemOutQ      <= x"00000000";
         s_jalQ          <= '0';
         s_PCPlus4Q      <= x"00000000";
-      elsif (rising_edge(i_clock)) then    
-        s_SignedLoadQ   <= s_SignedLoadD; 
+      elsif (rising_edge(i_clock)) then
+        s_SignedLoadQ   <= s_SignedLoadD;  
         s_lbQ           <= s_lbD;
-        s_lhQ           <= s_lhD;            
-        s_DMemWrQ       <= s_DMemWrD;       
+        s_lhQ           <= s_lhD;   
         s_MemtoRegQ     <= s_MemtoRegD;     
         s_RegWrQ        <= s_RegWrD;        
+        --s_RegDstQ       <= s_RegDstD;   
         s_RegWrAddrQ    <= s_RegWrAddrD;
-    --    s_RegWrDataQ    <= s_RegWrDataD;     
-        s_HaltQ         <= s_HaltD;  
-        s_ALUOutQ       <= s_ALUOutD;
-        s_ALUInputBQ    <= s_ALUInputBD;
+       -- s_RegWrDataQ    <= s_RegWrDataD;       
+        s_HaltQ         <= s_HaltD; 
+        s_DMemAddrQ     <= s_DMemAddrD;
+        s_DMemOutQ      <= s_DMemOutD;
         s_jalQ          <= s_jalD;
-        s_PCPlus4Q      <= s_PCPlus4D;      
+        s_PCPlus4Q      <= s_PCPlus4D;
       end if;
   
     end process;

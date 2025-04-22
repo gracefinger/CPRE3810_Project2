@@ -4,7 +4,7 @@
 -- Project 2
 -------------------------------------------------------------------------
 
--- IF_ID_reg.vhd
+-- IF_ID_reg_sw.vhd
 -------------------------------------------------------------------------
 -- DESCRIPTION: This file contains a structural implementation of
 -- an N-bit register utilizing N D Flip Flops with parallel
@@ -17,7 +17,7 @@
 library IEEE;
 use IEEE.std_logic_1164.all;
 
-entity IF_ID_reg is
+entity IF_ID_reg_sw is
     port(i_w_en        : in std_logic;
          i_reset       : in std_logic;
          i_clock       : in std_logic;
@@ -25,9 +25,9 @@ entity IF_ID_reg is
          i_Instr       : in std_logic_vector(31 downto 0);
          o_PCPlus4     : out std_logic_vector(31 downto 0);
          o_Instr       : out std_logic_vector(31 downto 0));
-end IF_ID_reg;
+end IF_ID_reg_sw;
 
-architecture mixed of IF_ID_reg is
+architecture mixed of IF_ID_reg_sw is
     signal s_PCPlus4D    : std_logic_vector(31 downto 0);
     signal s_PCPlus4Q    : std_logic_vector(31 downto 0);
 

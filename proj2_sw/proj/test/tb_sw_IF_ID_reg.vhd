@@ -4,7 +4,7 @@
 -- Project 2
 -------------------------------------------------------------------------
 
--- tb_IF_ID_reg.vhd
+-- tb_sw_IF_ID_reg.vhd
 -------------------------------------------------------------------------
 -- DESCRIPTION: This file contains a testbench for the IF/ID register.
 --
@@ -16,12 +16,12 @@ library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
 
-entity tb_IF_ID_reg is
+entity tb_sw_IF_ID_reg is
     generic(gCLK_HPER : time := 10 ns;
             DATA_WIDTH : integer := 32);
-end tb_IF_ID_reg;
+end tb_sw_IF_ID_reg;
 
-architecture behavior of  tb_IF_ID_reg is
+architecture behavior of tb_sw_IF_ID_reg is
     constant cCLK_PER : time := gCLK_HPER * 2;
 
     component IF_ID_reg is

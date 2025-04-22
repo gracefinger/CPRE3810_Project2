@@ -4,7 +4,7 @@
 -- Project 2
 -------------------------------------------------------------------------
 
--- ID_EX_reg.vhd
+-- ID_EX_reg_sw.vhd
 -------------------------------------------------------------------------
 -- DESCRIPTION: This file contains a structural implementation of
 -- an N-bit register utilizing N D Flip Flops with parallel
@@ -17,7 +17,7 @@
 library IEEE;
 use IEEE.std_logic_1164.all;
 
-entity ID_EX_reg is
+entity ID_EX_reg_sw is
     port(i_w_en        : in std_logic;
          i_reset       : in std_logic;
          i_clock       : in std_logic;
@@ -37,7 +37,6 @@ entity ID_EX_reg is
          i_MemtoReg    : in std_logic;
          i_RegWr       : in std_logic;
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
-        -- i_RegWrData   : in std_logic_vector(31 downto 0);
          i_Halt        : in std_logic;
          i_jal         : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
@@ -59,15 +58,14 @@ entity ID_EX_reg is
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
-        -- o_RegWrData   : out std_logic_vector(31 downto 0);
          o_Halt        : out std_logic;
          o_jal         : out std_logic;
          o_PCPlus4     : out std_logic_vector(31 downto 0);
          o_ExtenderOut : out std_logic_vector(31 downto 0);
          o_Instr       : out std_logic_vector(31 downto 0));
-end ID_EX_reg;
+end ID_EX_reg_sw;
 
-architecture mixed of ID_EX_reg is
+architecture mixed of ID_EX_reg_sw is
     signal s_RegRead1D, s_RegRead1Q       : std_logic_vector(31 downto 0);
     signal s_RegRead2D, s_RegRead2Q       : std_logic_vector(31 downto 0);
     signal s_ImmediateD, s_ImmediateQ     : std_logic_vector(31 downto 0);

@@ -34,12 +34,8 @@ architecture behavior of  tb_ID_EX_reg is
              i_RegRead1    : in std_logic_vector(31 downto 0);
              i_RegRead2    : in std_logic_vector(31 downto 0);
              i_Immediate   : in std_logic_vector(31 downto 0);
-             i_BranchAddr  : in std_logic_vector(31 downto 0);
-             i_JumpAddr    : in std_logic_vector(31 downto 0);
-             i_ExtImm      : in std_logic;
-             i_JumpAndLink : in std_logic;
-             i_JumpReg     : in std_logic;
-             i_Branch      : in std_logic;
+             i_ALUControl  : in std_logic_vector(3 downto 0);
+             i_jal         : in std_logic;
              i_ALUSrc      : in std_logic;
              i_OvflDet     : in std_logic;
              i_ShiftVar    : in std_logic;
@@ -50,7 +46,8 @@ architecture behavior of  tb_ID_EX_reg is
              i_DMemWr      : in std_logic;
              i_MemtoReg    : in std_logic;
              i_RegWr       : in std_logic;
-             i_RegDst      : in std_logic;
+             i_RegWrAddr   : in std_logic_vector(4 downto 0);
+             i_ExtenderOut : in std_logic_vector(31 downto 0);
              i_Halt        : in std_logic;
          
              o_PCPlus4     : out std_logic_vector(31 downto 0);
@@ -58,12 +55,8 @@ architecture behavior of  tb_ID_EX_reg is
              o_RegRead1    : out std_logic_vector(31 downto 0);
              o_RegRead2    : out std_logic_vector(31 downto 0);
              o_Immediate   : out std_logic_vector(31 downto 0);
-             o_BranchAddr  : out std_logic_vector(31 downto 0);
-             o_JumpAddr    : out std_logic_vector(31 downto 0);
-             o_ExtImm      : out std_logic;
-             o_JumpAndLink : out std_logic;
-             o_JumpReg     : out std_logic;
-             o_Branch      : out std_logic;
+             o_ALUControl  : out std_logic_vector(3 downto 0);
+             o_jal         : out std_logic;
              o_ALUSrc      : out std_logic;
              o_OvflDet     : out std_logic;
              o_ShiftVar    : out std_logic;
@@ -74,7 +67,8 @@ architecture behavior of  tb_ID_EX_reg is
              o_DMemWr      : out std_logic;
              o_MemtoReg    : out std_logic;
              o_RegWr       : out std_logic;
-             o_RegDst      : out std_logic;
+             o_RegWrAddr   : out std_logic_vector(4 downto 0);
+             o_ExtenderOut : out std_logic_vector(31 downto 0);
              o_Halt        : out std_logic);
     end component;
 
@@ -86,12 +80,8 @@ architecture behavior of  tb_ID_EX_reg is
     signal s_i_RegRead1    : std_logic_vector(31 downto 0);
     signal s_i_RegRead2    : std_logic_vector(31 downto 0);
     signal s_i_Immediate   : std_logic_vector(31 downto 0);
-    signal s_i_BranchAddr  : std_logic_vector(31 downto 0);
-    signal s_i_JumpAddr    : std_logic_vector(31 downto 0);
-    signal s_i_ExtImm      : std_logic;
-    signal s_i_JumpAndLink : std_logic;
-    signal s_i_JumpReg     : std_logic;
-    signal s_i_Branch      : std_logic;
+    signal s_i_ALUControl  : std_logic_vector(3 downto 0);
+    signal s_i_jal         : std_logic;
     signal s_i_ALUSrc      : std_logic;
     signal s_i_OvflDet     : std_logic;
     signal s_i_ShiftVar    : std_logic;
@@ -102,7 +92,8 @@ architecture behavior of  tb_ID_EX_reg is
     signal s_i_DMemWr      : std_logic;
     signal s_i_MemtoReg    : std_logic;
     signal s_i_RegWr       : std_logic;
-    signal s_i_RegDst      : std_logic;
+    signal s_i_RegWrAddr   : std_logic_vector(4 downto 0);
+    signal s_i_ExtenderOut : std_logic_vector(31 downto 0);
     signal s_i_Halt        : std_logic;
 
     signal s_o_PCPlus4     : std_logic_vector(31 downto 0);
@@ -110,12 +101,8 @@ architecture behavior of  tb_ID_EX_reg is
     signal s_o_RegRead1    : std_logic_vector(31 downto 0);
     signal s_o_RegRead2    : std_logic_vector(31 downto 0);
     signal s_o_Immediate   : std_logic_vector(31 downto 0);
-    signal s_o_BranchAddr  : std_logic_vector(31 downto 0);
-    signal s_o_JumpAddr    : std_logic_vector(31 downto 0);
-    signal s_o_ExtImm      : std_logic;
-    signal s_o_JumpAndLink : std_logic;
-    signal s_o_JumpReg     : std_logic;
-    signal s_o_Branch      : std_logic;
+    signal s_o_ALUControl  : std_logic_vector(3 downto 0);
+    signal s_o_jal         : std_logic;
     signal s_o_ALUSrc      : std_logic;
     signal s_o_OvflDet     : std_logic;
     signal s_o_ShiftVar    : std_logic;
@@ -126,7 +113,8 @@ architecture behavior of  tb_ID_EX_reg is
     signal s_o_DMemWr      : std_logic;
     signal s_o_MemtoReg    : std_logic;
     signal s_o_RegWr       : std_logic;
-    signal s_o_RegDst      : std_logic;
+    signal s_o_RegWrAddr   : std_logic_vector(4 downto 0);
+    signal s_o_ExtenderOut : std_logic_vector(31 downto 0);
     signal s_o_Halt        : std_logic;
 
 begin
@@ -140,12 +128,8 @@ begin
            i_RegRead1      => s_i_RegRead1,
            i_RegRead2      => s_i_RegRead2,
            i_Immediate     => s_i_Immediate,
-           i_BranchAddr    => s_i_BranchAddr,
-           i_JumpAddr      => s_i_JumpAddr,
-           i_ExtImm        => s_i_ExtImm,
-           i_JumpAndLink   => s_i_JumpAndLink,
-           i_JumpReg       => s_i_JumpReg,
-           i_Branch        => s_i_Branch,
+           i_ALUControl    => s_i_ALUControl,
+           i_jal           => s_i_jal        ,
            i_ALUSrc        => s_i_ALUSrc,
            i_OvflDet       => s_i_OvflDet,
            i_ShiftVar      => s_i_ShiftVar,
@@ -156,19 +140,16 @@ begin
            i_DMemWr        => s_i_DMemWr,
            i_MemtoReg      => s_i_MemtoReg,
            i_RegWr         => s_i_RegWr,
-           i_RegDst        => s_i_RegDst,
+           i_RegWrAddr     => s_i_RegWrAddr,
+           i_ExtenderOut   => s_i_ExtenderOut,
            i_Halt          => s_i_Halt,
            o_PCPlus4       => s_o_PCPlus4,
            o_Instr         => s_o_Instr,
            o_RegRead1      => s_o_RegRead1,
            o_RegRead2      => s_o_RegRead2,
            o_Immediate     => s_o_Immediate,
-           o_BranchAddr    => s_o_BranchAddr,
-           o_JumpAddr      => s_o_JumpAddr,
-           o_ExtImm        => s_o_ExtImm,
-           o_JumpAndLink   => s_o_JumpAndLink,
-           o_JumpReg       => s_o_JumpReg,
-           o_Branch        => s_o_Branch,
+           o_ALUControl    => s_o_ALUControl,
+           o_jal           => s_o_jal        ,
            o_ALUSrc        => s_o_ALUSrc,
            o_OvflDet       => s_o_OvflDet,
            o_ShiftVar      => s_o_ShiftVar,
@@ -179,7 +160,8 @@ begin
            o_DMemWr        => s_o_DMemWr,
            o_MemtoReg      => s_o_MemtoReg,
            o_RegWr         => s_o_RegWr,
-           o_RegDst        => s_o_RegDst,
+           o_RegWrAddr     => s_o_RegWrAddr,
+           o_ExtenderOut   => s_o_ExtenderOut,
            o_Halt          => s_o_Halt);
 
   P_CLK: process
@@ -204,12 +186,8 @@ begin
     s_i_RegRead1    <= x"DEADBEEF";
     s_i_RegRead2    <= x"DEADBEEF";
     s_i_Immediate   <= x"DEADBEEF";
-    s_i_BranchAddr  <= x"DEADBEEF";
-    s_i_JumpAddr    <= x"DEADBEEF";
-    s_i_ExtImm      <= '1';
-    s_i_JumpAndLink <= '1';
-    s_i_JumpReg     <= '1';
-    s_i_Branch      <= '1';
+    s_i_ALUControl  <= "1111";
+    s_i_jal         <= '1';
     s_i_ALUSrc      <= '1';
     s_i_OvflDet     <= '1';
     s_i_ShiftVar    <= '1';
@@ -220,7 +198,8 @@ begin
     s_i_DMemWr      <= '1';
     s_i_MemtoReg    <= '1';
     s_i_RegWr       <= '1';
-    s_i_RegDst      <= '1';
+    s_i_RegWrAddr   <= "11111";
+    s_i_ExtenderOut <= x"DEADBEEF";
     s_i_Halt        <= '1';
     wait for cCLK_PER;
 
