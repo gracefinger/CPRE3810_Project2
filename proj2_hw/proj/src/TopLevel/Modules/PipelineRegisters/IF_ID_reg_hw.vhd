@@ -18,7 +18,7 @@ use IEEE.std_logic_1164.all;
 
 entity IF_ID_reg_hw is
     port(i_w_en   : in std_logic;
-         i_stall  : in std_logic;            -- Added stall signal
+         i_stall  : in std_logic;           
          i_flush  : in std_logic;
          i_reset  : in std_logic;
          i_clock  : in std_logic;
