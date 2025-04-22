@@ -27,6 +27,7 @@ architecture behavior of tb_hw_IF_ID_reg is
     component IF_ID_reg_hw is
         port(i_w_en        : in std_logic;
              i_stall       : in std_logic;
+             i_flush       : in std_logic;
              i_reset       : in std_logic;
              i_clock       : in std_logic;
              i_PCPlus4     : in std_logic_vector(31 downto 0);
@@ -38,6 +39,7 @@ architecture behavior of tb_hw_IF_ID_reg is
     signal CLK, RST        : std_logic := '0';
     signal s_i_w_en        : std_logic;
     signal s_i_stall       : std_logic;
+    signal s_i_flush       : std_logic;
     signal s_i_PCPlus4     : std_logic_vector(31 downto 0);
     signal s_i_Instr       : std_logic_vector(31 downto 0);
     signal s_o_PCPlus4     : std_logic_vector(31 downto 0);
@@ -48,6 +50,7 @@ begin
   DUT: IF_ID_reg_hw
   port map(i_w_en     => s_i_w_en,
            i_stall    => s_i_stall,
+           i_flush    => s_i_flush,
            i_reset    => RST,
            i_clock    => CLK,
            i_PCPlus4  => s_i_PCPlus4,
@@ -74,6 +77,7 @@ begin
     --Test 1: write disabled
     s_i_w_en      <= '0';
     s_i_stall     <= '0';
+    s_i_flush     <= '0';
     s_i_PCPlus4   <= x"DEADBEEF";
     s_i_Instr     <= x"C0FFEEEE";
     wait for cCLK_PER;
@@ -104,7 +108,7 @@ begin
     assert(s_o_Instr = x"C0FFEEEE")
     report "Test 3 failed: incorrect Instr" severity error;
 
-    --Test 4: stall is high
+    --Test 4: stall is low
     s_i_w_en      <= '1';
     s_i_stall     <= '0';
     s_i_PCPlus4   <= x"11111111";
@@ -114,6 +118,14 @@ begin
     report "Test 4 failed: incorrect PC" severity error;
     assert(s_o_Instr = x"22222222")
     report "Test 4 failed: incorrect Instr" severity error;
+
+    --Test 5: flush is high
+    s_i_flush     <= '1';
+    wait for cCLK_PER;
+    assert(s_o_PCPlus4 = x"00000000")
+    report "Test 5 failed: incorrect PC" severity error;
+    assert(s_o_Instr = x"00000000")
+    report "Test 5 failed: incorrect Instr" severity error;
 
     wait;
   end process;

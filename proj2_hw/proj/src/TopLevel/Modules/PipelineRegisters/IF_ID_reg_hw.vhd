@@ -19,6 +19,7 @@ use IEEE.std_logic_1164.all;
 entity IF_ID_reg_hw is
     port(i_w_en   : in std_logic;
          i_stall  : in std_logic;            -- Added stall signal
+         i_flush  : in std_logic;
          i_reset  : in std_logic;
          i_clock  : in std_logic;
          i_PCPlus4: in std_logic_vector(31 downto 0);
@@ -34,7 +35,8 @@ architecture mixed of IF_ID_reg_hw is
     signal s_InstrQ   : std_logic_vector(31 downto 0);
     
     -- Combined write enable that considers both normal write enable and stall
-    signal s_effective_w_en : std_logic;
+    signal s_effective_w_en  : std_logic;
+    signal s_effective_reset : std_logic;
     
 begin
     -- Output assignments
@@ -43,6 +45,9 @@ begin
     
     -- Calculate effective write enable (disable writes when stalled)
     s_effective_w_en <= i_w_en and (not i_stall);
+
+    -- Calculate effective reset signal (resets on flush)
+    s_effective_reset <= i_reset or i_flush;
     
     -- Create a multiplexed input to the FF based on effective write enable
     with s_effective_w_en select
@@ -57,9 +62,9 @@ begin
     -- synchronous write. We want to be able to reset
     -- our processor's registers so that we minimize
     -- glitchy behavior on startup.
-    process (i_clock, i_reset)
+    process (i_clock, s_effective_reset)
     begin
-        if (i_reset = '1') then
+        if (s_effective_reset = '1') then
             s_PCPlus4Q <= x"00000000";
             s_InstrQ <= x"00000000";
         elsif (rising_edge(i_clock)) then
