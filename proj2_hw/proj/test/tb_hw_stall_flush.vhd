@@ -34,7 +34,8 @@ architecture behavior of  tb_hw_stall_flush is
              o_out         : out std_logic_vector(31 downto 0));
     end component;
     -- PC signals
-    signal s_PC_i_w_en, s_PC_i_stall  : std_logic;
+    signal s_PC_i_w_en : std_logic := '1';
+    signal s_PC_i_stall  : std_logic;
     signal s_PC_i_Data, s_PC_o_out    : std_logic_vector(31 downto 0);
 
     component IF_ID_reg_hw is
@@ -49,7 +50,8 @@ architecture behavior of  tb_hw_stall_flush is
              o_Instr  : out std_logic_vector(31 downto 0));
     end component;
     -- IF/ID signals
-    signal s_IFID_i_w_en, s_IFID_i_stall, s_IFID_i_flush  : std_logic;
+    signal s_IFID_i_w_en : std_logic := '1';
+    signal s_IFID_i_stall, s_IFID_i_flush  : std_logic;
     signal s_IFID_i_PCPlus4, s_IFID_i_Instr, s_IFID_o_PCPlus4, s_IFID_o_Instr  : std_logic_vector(31 downto 0);
 
     component ID_EX_reg_hw is
@@ -99,7 +101,8 @@ architecture behavior of  tb_hw_stall_flush is
              o_Instr       : out std_logic_vector(31 downto 0));
     end component;
     -- ID/EX signals
-    signal s_IDEX_i_w_en, s_IDEX_i_stall, s_IDEX_i_ALUSrc, s_IDEX_i_OvflDet, s_IDEX_i_ShiftVar, s_IDEX_i_Shift, s_IDEX_i_SignedLoad, s_IDEX_i_lb, s_IDEX_i_lh, s_IDEX_i_DMemWr, s_IDEX_i_MemtoReg, s_IDEX_i_RegWr, s_IDEX_i_Halt, s_IDEX_i_jal : std_logic;
+    signal s_IDEX_i_w_en : std_logic := '1';
+    signal s_IDEX_i_stall, s_IDEX_i_ALUSrc, s_IDEX_i_OvflDet, s_IDEX_i_ShiftVar, s_IDEX_i_Shift, s_IDEX_i_SignedLoad, s_IDEX_i_lb, s_IDEX_i_lh, s_IDEX_i_DMemWr, s_IDEX_i_MemtoReg, s_IDEX_i_RegWr, s_IDEX_i_Halt, s_IDEX_i_jal : std_logic;
     signal s_IDEX_o_ALUSrc, s_IDEX_o_OvflDet, s_IDEX_o_ShiftVar, s_IDEX_o_Shift, s_IDEX_o_SignedLoad, s_IDEX_o_lb, s_IDEX_o_lh, s_IDEX_o_DMemWr, s_IDEX_o_MemtoReg, s_IDEX_o_RegWr, s_IDEX_o_Halt, s_IDEX_o_jal : std_logic;
     signal s_IDEX_i_ALUControl, s_IDEX_o_ALUControl  : std_logic_vector(3 downto 0);
     signal s_IDEX_i_RegWrAddr, s_IDEX_o_RegWrAddr : std_logic_vector(4 downto 0);
@@ -137,7 +140,8 @@ architecture behavior of  tb_hw_stall_flush is
              o_PCPlus4     : out std_logic_vector(31 downto 0));
     end component;
     -- EX/MEM signals
-    signal s_EXMEM_i_w_en, s_EXMEM_i_SignedLoad, s_EXMEM_i_lb, s_EXMEM_i_lh, s_EXMEM_i_DMemWr, s_EXMEM_i_MemtoReg, s_EXMEM_i_RegWr, s_EXMEM_i_Halt, s_EXMEM_i_jal  : std_logic;
+    signal s_EXMEM_i_w_en : std_logic := '1';
+    signal s_EXMEM_i_SignedLoad, s_EXMEM_i_lb, s_EXMEM_i_lh, s_EXMEM_i_DMemWr, s_EXMEM_i_MemtoReg, s_EXMEM_i_RegWr, s_EXMEM_i_Halt, s_EXMEM_i_jal  : std_logic;
     signal s_EXMEM_o_SignedLoad, s_EXMEM_o_lb, s_EXMEM_o_lh, s_EXMEM_o_DMemWr, s_EXMEM_o_MemtoReg, s_EXMEM_o_RegWr, s_EXMEM_o_Halt, s_EXMEM_o_jal  : std_logic;
     signal s_EXMEM_i_RegWrAddr, s_EXMEM_o_RegWrAddr  : std_logic_vector(4 downto 0);
     signal s_EXMEM_i_ALUOut, s_EXMEM_i_ALUInputB, s_EXMEM_i_PCPlus4, s_EXMEM_o_ALUOut, s_EXMEM_o_ALUInputB, s_EXMEM_o_PCPlus4  : std_logic_vector(31 downto 0);
@@ -170,7 +174,8 @@ architecture behavior of  tb_hw_stall_flush is
              o_PCPlus4     : out std_logic_vector(31 downto 0));
     end component;
     -- MEM/WB signals
-    signal s_MEMWB_i_w_en, s_MEMWB_i_SignedLoad, s_MEMWB_i_lb, s_MEMWB_i_lh, s_MEMWB_i_MemtoReg, s_MEMWB_i_RegWr, s_MEMWB_i_Halt, s_MEMWB_i_jal  : std_logic;
+    signal s_MEMWB_i_w_en : std_logic := '1';
+    signal s_MEMWB_i_SignedLoad, s_MEMWB_i_lb, s_MEMWB_i_lh, s_MEMWB_i_MemtoReg, s_MEMWB_i_RegWr, s_MEMWB_i_Halt, s_MEMWB_i_jal  : std_logic;
     signal s_MEMWB_o_SignedLoad, s_MEMWB_o_lb, s_MEMWB_o_lh, s_MEMWB_o_MemtoReg, s_MEMWB_o_RegWr, s_MEMWB_o_Halt, s_MEMWB_o_jal  : std_logic;
     signal s_MEMWB_i_RegWrAddr, s_MEMWB_o_RegWrAddr  : std_logic_vector(4 downto 0);
     signal s_MEMWB_i_DMemAddr, s_MEMWB_i_DMemOut, s_MEMWB_i_PCPlus4, s_MEMWB_o_DMemAddr, s_MEMWB_o_DMemOut, s_MEMWB_o_PCPlus4  : std_logic_vector(31 downto 0);
@@ -201,8 +206,8 @@ begin
     TestIDEX: ID_EX_reg_hw
     port map(i_w_en         => s_IDEX_i_w_en,        
              i_stall        => s_IDEX_i_stall,       
-             i_reset        => s_IDEX_i_reset,       
-             i_clock        => s_IDEX_i_clock,       
+             i_reset        => RST,       
+             i_clock        => CLK,       
              i_RegRead1     => s_IDEX_i_RegRead1,    
              i_RegRead2     => s_IDEX_i_RegRead2,    
              i_Immediate    => s_IDEX_i_Immediate,   
@@ -246,8 +251,8 @@ begin
 
     TestEXMEM: EX_MEM_reg_hw
     port map(i_w_en        => s_EXMEM_i_w_en,     
-             i_reset       => s_EXMEM_i_reset,      
-             i_clock       => s_EXMEM_i_clock,     
+             i_reset       => RST,      
+             i_clock       => CLK,     
              i_SignedLoad  => s_EXMEM_i_SignedLoad,
              i_lb          => s_EXMEM_i_lb,        
              i_lh          => s_EXMEM_i_lh,        
@@ -275,8 +280,8 @@ begin
 
     TestMEMWB: MEM_WB_reg_hw
     port map(i_w_en        => s_MEMWB_i_w_en,      
-             i_reset       => s_MEMWB_i_reset,     
-             i_clock       => s_MEMWB_i_clock,     
+             i_reset       => RST,     
+             i_clock       => CLK,     
              i_SignedLoad  => s_MEMWB_i_SignedLoad,
              i_lb          => s_MEMWB_i_lb,        
              i_lh          => s_MEMWB_i_lh,        
@@ -323,30 +328,203 @@ begin
         -- elsewhere:
         -- halt
 
-    -- Cycle 1:
+    -- Cycle 1: -----------------------------------
+    s_PC_i_stall            <= '0';
+    s_PC_i_Data             <= x"00400000";
         -- addiu is in fetch
-    
+    s_IFID_i_flush          <= '0';
+    s_IFID_i_Instr          <= x"24010001";
+    s_IFID_i_PCPlus4        <= x"00400004";
+    s_IFID_i_stall          <= '0';
+    wait for cCLK_PER;
 
-    -- Cycle 2:
+    -- Cycle 2: -----------------------------------
+    s_PC_i_stall            <= '0';
+    s_PC_i_Data             <= x"00400004";
         -- bne is in fetch
+    s_IFID_i_flush          <= '0';
+    s_IFID_i_Instr          <= x"14200001";
+    s_IFID_i_PCPlus4        <= x"00400008";
+    s_IFID_i_stall          <= '0';
         -- addiu is in decode
+    s_IDEX_i_stall          <= '0';
+    s_IDEX_i_RegRead1       <= x"00000000";
+    s_IDEX_i_RegRead2       <= x"00000000";
+    s_IDEX_i_Immediate      <= x"00000001";
+    s_IDEX_i_ALUControl     <= "0100";
+    s_IDEX_i_ALUSrc         <= '1';
+    s_IDEX_i_OvflDet        <= '0';
+    s_IDEX_i_ShiftVar       <= '0';
+    s_IDEX_i_Shift          <= '0';
+    s_IDEX_i_SignedLoad     <= '0';
+    s_IDEX_i_lb             <= '0';
+    s_IDEX_i_lh             <= '0';
+    s_IDEX_i_DMemWr         <= '0';
+    s_IDEX_i_MemtoReg       <= '0';
+    s_IDEX_i_RegWr          <= '1';
+    s_IDEX_i_RegWrAddr      <= "00001";
+    s_IDEX_i_Halt           <= '0';
+    s_IDEX_i_jal            <= '0';
+    s_IDEX_i_PCPlus4        <= s_IFID_i_PCPlus4;
+    s_IDEX_i_ExtenderOut    <= x"00000001";  -- i think this is the same as i_Immediate, oops. should fix that at some point. or we can leave it lol
+    s_IDEX_i_Instr          <= s_IFID_i_Instr;
+    wait for cCLK_PER;
 
     -- Cycle 3: data dependency hazard is detected here, stall next cycle
-        -- addi is in fetch
-        -- bne is in decode
+    s_PC_i_stall            <= '0';
+    s_PC_i_Data             <= x"00400008";
+        -- addi is in fetch   
+    s_IFID_i_flush          <= '0';
+    s_IFID_i_Instr          <= x"20210001";
+    s_IFID_i_PCPlus4        <= x"0040000C";
+    s_IFID_i_stall          <= '0';
+        -- bne is in decode   
+    s_IDEX_i_stall          <= '0';
+    s_IDEX_i_RegRead1       <= x"00000000";
+    s_IDEX_i_RegRead2       <= x"00000001";
+    s_IDEX_i_Immediate      <= x"00000001";
+    s_IDEX_i_ALUControl     <= "0100";
+    s_IDEX_i_ALUSrc         <= '1';
+    s_IDEX_i_OvflDet        <= '1';
+    s_IDEX_i_ShiftVar       <= '0';
+    s_IDEX_i_Shift          <= '0';
+    s_IDEX_i_SignedLoad     <= '0';
+    s_IDEX_i_lb             <= '0';
+    s_IDEX_i_lh             <= '0';
+    s_IDEX_i_DMemWr         <= '0';
+    s_IDEX_i_MemtoReg       <= '0';
+    s_IDEX_i_RegWr          <= '0';
+    s_IDEX_i_RegWrAddr      <= "00000";
+    s_IDEX_i_Halt           <= '0';
+    s_IDEX_i_jal            <= '0';
+    s_IDEX_i_PCPlus4        <= s_IFID_i_PCPlus4;
+    s_IDEX_i_ExtenderOut    <= x"00000001";
+    s_IDEX_i_Instr          <= s_IFID_i_Instr;
         -- addiu is in execute
+    s_EXMEM_i_SignedLoad    <= s_IDEX_i_SignedLoad;
+    s_EXMEM_i_lb            <= s_IDEX_i_lb;
+    s_EXMEM_i_lh            <= s_IDEX_i_lh;
+    s_EXMEM_i_DMemWr        <= s_IDEX_i_DMemWr;
+    s_EXMEM_i_MemtoReg      <= s_IDEX_i_MemtoReg;
+    s_EXMEM_i_RegWr         <= s_IDEX_i_RegWr;
+    s_EXMEM_i_RegWrAddr     <= s_IDEX_i_RegWrAddr;
+    s_EXMEM_i_Halt          <= s_IDEX_i_Halt;
+    s_EXMEM_i_ALUOut        <= x"00000000";
+    s_EXMEM_i_ALUInputB     <= x"00000000";
+    s_EXMEM_i_jal           <= s_IDEX_i_jal;
+    s_EXMEM_i_PCPlus4       <= s_IDEX_i_PCPlus4;
 
     -- Cycle 4: data dependency hazard is detected here, stall next cycle
+    s_PC_i_stall            <= '1';
+    s_PC_i_Data             <= x"0040000C";
         -- addi is in fetch again
+    s_IFID_i_flush          <= 
+    s_IFID_i_Instr          <= 
+    s_IFID_i_PCPlus4        <= 
+    s_IFID_i_stall          <= '1';
         -- bne is in decode again
+    s_IDEX_i_stall          <= '1';
+    s_IDEX_i_RegRead1       <= 
+    s_IDEX_i_RegRead2       <= 
+    s_IDEX_i_Immediate      <= 
+    s_IDEX_i_ALUControl     <= 
+    s_IDEX_i_ALUSrc         <= 
+    s_IDEX_i_OvflDet        <= 
+    s_IDEX_i_ShiftVar       <= 
+    s_IDEX_i_Shift          <= 
+    s_IDEX_i_SignedLoad     <= 
+    s_IDEX_i_lb             <= 
+    s_IDEX_i_lh             <= 
+    s_IDEX_i_DMemWr         <= 
+    s_IDEX_i_MemtoReg       <= 
+    s_IDEX_i_RegWr          <= 
+    s_IDEX_i_RegWrAddr      <= 
+    s_IDEX_i_Halt           <= 
+    s_IDEX_i_jal            <= 
+    s_IDEX_i_PCPlus4        <= 
+    s_IDEX_i_ExtenderOut    <= 
+    s_IDEX_i_Instr          <= 
         -- bubble is in execute
+    s_EXMEM_i_SignedLoad    <= 
+    s_EXMEM_i_lb            <= 
+    s_EXMEM_i_lh            <= 
+    s_EXMEM_i_DMemWr        <= 
+    s_EXMEM_i_MemtoReg      <= 
+    s_EXMEM_i_RegWr         <= 
+    s_EXMEM_i_RegWrAddr     <= 
+    s_EXMEM_i_Halt          <= 
+    s_EXMEM_i_ALUOut        <= 
+    s_EXMEM_i_ALUInputB     <= 
+    s_EXMEM_i_jal           <= 
+    s_EXMEM_i_PCPlus4       <= 
         -- addiu is in memory
-
-    -- Cycle 5: branch false prediction hazard is detected here, flush IFID next cycle
-        -- addi is in fetch again
-        -- bne is in decode again
-        -- bubble is in execute
-        -- bubble is in memory
+    s_MEMWB_i_SignedLoad    <= 
+    s_MEMWB_i_lb            <= 
+    s_MEMWB_i_lh            <= 
+    s_MEMWB_i_MemtoReg      <= 
+    s_MEMWB_i_RegWr         <= 
+    s_MEMWB_i_RegWrAddr     <= 
+    s_MEMWB_i_Halt          <= 
+    s_MEMWB_i_DMemAddr      <= 
+    s_MEMWB_i_DMemOut       <= 
+    s_MEMWB_i_jal           <= 
+    s_MEMWB_i_PCPlus4       <= 
+      
+    -- -- Cycle 5: branch false prediction hazard is detected here, flush IFID next cycle
+    -- s_PC_i_stall            <= 
+    -- s_PC_i_Data             <= 
+    --     -- addi is in fetch again
+    -- s_IFID_i_flush          <= 
+    -- s_IFID_i_Instr          <= 
+    -- s_IFID_i_PCPlus4        <= 
+    -- s_IFID_i_stall          <= 
+    --     -- bne is in decode again
+    -- s_IDEX_i_stall          <= 
+    -- s_IDEX_i_RegRead1       <= 
+    -- s_IDEX_i_RegRead2       <= 
+    -- s_IDEX_i_Immediate      <= 
+    -- s_IDEX_i_ALUControl     <= 
+    -- s_IDEX_i_ALUSrc         <= 
+    -- s_IDEX_i_OvflDet        <= 
+    -- s_IDEX_i_ShiftVar       <= 
+    -- s_IDEX_i_Shift          <= 
+    -- s_IDEX_i_SignedLoad     <= 
+    -- s_IDEX_i_lb             <= 
+    -- s_IDEX_i_lh             <= 
+    -- s_IDEX_i_DMemWr         <= 
+    -- s_IDEX_i_MemtoReg       <= 
+    -- s_IDEX_i_RegWr          <= 
+    -- s_IDEX_i_RegWrAddr      <= 
+    -- s_IDEX_i_Halt           <= 
+    -- s_IDEX_i_jal            <= 
+    -- s_IDEX_i_PCPlus4        <= 
+    -- s_IDEX_i_ExtenderOut    <= 
+    -- s_IDEX_i_Instr          <= 
+    --     -- bubble is in execute
+    -- s_EXMEM_i_SignedLoad    <= 
+    -- s_EXMEM_i_lb            <= 
+    -- s_EXMEM_i_lh            <= 
+    -- s_EXMEM_i_DMemWr        <= 
+    -- s_EXMEM_i_MemtoReg      <= 
+    -- s_EXMEM_i_RegWr         <= 
+    -- s_EXMEM_i_RegWrAddr     <= 
+    -- s_EXMEM_i_Halt          <= 
+    -- s_EXMEM_i_ALUOut        <= 
+    -- s_EXMEM_i_ALUInputB     <= 
+    -- s_EXMEM_i_jal           <= 
+    -- s_EXMEM_i_PCPlus4       <= 
+    --     -- bubble is in memory
+    -- s_MEMWB_i_SignedLoad    <= 
+    -- s_MEMWB_i_lb            <= 
+    -- s_MEMWB_i_lh            <= 
+    -- s_MEMWB_i_MemtoReg      <= 
+    -- s_MEMWB_i_RegWr         <= 
+    -- s_MEMWB_i_RegWrAddr     <= 
+    -- s_MEMWB_i_Halt          <= 
+    -- s_MEMWB_i_DMemAddr      <= 
+    -- s_MEMWB_i_DMemOut       <= 
+    -- s_MEMWB_i_jal           <= 
+    -- s_MEMWB_i_PCPlus4       <= 
         -- addiu is in writeback
 
     -- Cycle 6: PC fetches correct instruction, IFID outputs all zeroes (nop) 
@@ -356,22 +534,22 @@ begin
         -- bubble is in memory
         -- bubble is in writeback
 
-    -- Cycle 7:  
+    -- Cycle 7: ----------------------------------------------------
         -- halt is in decode 
         -- NOP is in execute 
         -- bne is in memory
         -- bubble is in writeback
 
-    -- Cycle 8:
+    -- Cycle 8: ----------------------------------------------------
         -- halt is in execute 
         -- NOP is in memory 
         -- bne is in writeback
 
-    -- Cycle 9:
+    -- Cycle 9: ----------------------------------------------------
         -- halt is in memory 
         -- NOP is in writeback 
 
-    -- Cycle 10:
+    -- Cycle 10: ---------------------------------------------------
         -- halt is in writeback 
 
     wait;
