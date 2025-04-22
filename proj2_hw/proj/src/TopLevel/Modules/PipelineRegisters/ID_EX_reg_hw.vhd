@@ -19,6 +19,7 @@ use IEEE.std_logic_1164.all;
 
 entity ID_EX_reg_hw is
     port(i_w_en        : in std_logic;
+         i_stall       : in std_logic;
          i_reset       : in std_logic;
          i_clock       : in std_logic;
          i_RegRead1    : in std_logic_vector(31 downto 0);
@@ -65,27 +66,27 @@ entity ID_EX_reg_hw is
 end ID_EX_reg_hw;
 
 architecture mixed of ID_EX_reg_hw is
-    signal s_RegRead1D, s_RegRead1Q       : std_logic_vector(31 downto 0);
-    signal s_RegRead2D, s_RegRead2Q       : std_logic_vector(31 downto 0);
-    signal s_ImmediateD, s_ImmediateQ     : std_logic_vector(31 downto 0);
-    signal s_ALUControlD, s_ALUControlQ   : std_logic_vector(3 downto 0);
-    signal s_ALUSrcD, s_ALUSrcQ           : std_logic;
-    signal s_OvflDetD, s_OvflDetQ         : std_logic;
-    signal s_ShiftVarD, s_ShiftVarQ       : std_logic;
-    signal s_ShiftD, s_ShiftQ             : std_logic;
-    signal s_SignedLoadD, s_SignedLoadQ   : std_logic;
-    signal s_lbD, s_lbQ                   : std_logic;
-    signal s_lhD, s_lhQ                   : std_logic;
-    signal s_DMemWrD, s_DMemWrQ           : std_logic;
-    signal s_MemtoRegD, s_MemtoRegQ       : std_logic;
-    signal s_RegWrD, s_RegWrQ             : std_logic;
-    signal s_RegWrAddrD, s_RegWrAddrQ     : std_logic_vector(4 downto 0);
-    signal s_HaltD, s_HaltQ               : std_logic;
-    signal s_jalD, s_jalQ                 : std_logic;
-    signal s_PCPlus4D, s_PCPlus4Q         : std_logic_vector(31 downto 0);
-    signal s_ExtenderOutD, s_ExtenderOutQ : std_logic_vector(31 downto 0);
-    signal s_InstrD, s_InstrQ             : std_logic_vector(31 downto 0);
-  
+    signal s_RegRead1D, s_RegRead1Q       : std_logic_vector(31 downto 0) := x"00000000";
+    signal s_RegRead2D, s_RegRead2Q       : std_logic_vector(31 downto 0) := x"00000000";
+    signal s_ImmediateD, s_ImmediateQ     : std_logic_vector(31 downto 0) := x"00000000";
+    signal s_ALUControlD, s_ALUControlQ   : std_logic_vector(3 downto 0) := "1111";
+    signal s_ALUSrcD, s_ALUSrcQ           : std_logic := '0';
+    signal s_OvflDetD, s_OvflDetQ         : std_logic := '0';
+    signal s_ShiftVarD, s_ShiftVarQ       : std_logic := '0';
+    signal s_ShiftD, s_ShiftQ             : std_logic := '0';
+    signal s_SignedLoadD, s_SignedLoadQ   : std_logic := '0';
+    signal s_lbD, s_lbQ                   : std_logic := '0';
+    signal s_lhD, s_lhQ                   : std_logic := '0';
+    signal s_DMemWrD, s_DMemWrQ           : std_logic := '0';
+    signal s_MemtoRegD, s_MemtoRegQ       : std_logic := '0';
+    signal s_RegWrD, s_RegWrQ             : std_logic := '0';
+    signal s_RegWrAddrD, s_RegWrAddrQ     : std_logic_vector(4 downto 0) := "00000";
+    signal s_HaltD, s_HaltQ               : std_logic := '0';
+    signal s_jalD, s_jalQ                 : std_logic := '0';
+    signal s_PCPlus4D, s_PCPlus4Q         : std_logic_vector(31 downto 0) := x"00000000";
+    signal s_ExtenderOutD, s_ExtenderOutQ : std_logic_vector(31 downto 0) := x"00000000";
+    signal s_InstrD, s_InstrQ             : std_logic_vector(31 downto 0) := x"00000000";
+      
   begin
   
     o_RegRead1       <= s_RegRead1Q;   
@@ -109,67 +110,74 @@ architecture mixed of ID_EX_reg_hw is
     o_ExtenderOut    <= s_ExtenderOutQ;
     o_Instr          <= s_InstrQ;
     
-    -- Create a multiplexed input to the FF based on i_WE       
-    with i_w_en select
-    s_RegRead1D <= i_RegRead1 when '1',
-        s_RegRead1Q when others;
-    with i_w_en select
-    s_RegRead2D <= i_RegRead2 when '1',
-        s_RegRead2Q when others;
-    with i_w_en select
-    s_ImmediateD <= i_Immediate when '1',
-        s_ImmediateQ when others;
-    with i_w_en select
-    s_ALUControlD <= i_ALUControl when '1',
-        s_ALUControlQ when others;
-    with i_w_en select
-    s_ALUSrcD <= i_ALUSrc when '1',
-        s_ALUSrcQ when others;
-    with i_w_en select
-    s_OvflDetD <= i_OvflDet when '1',
-        s_OvflDetQ when others;
-    with i_w_en select
-    s_ShiftVarD <= i_ShiftVar when '1',
-        s_ShiftVarQ when others;
-    with i_w_en select
-    s_ShiftD <= i_Shift when '1',
-        s_ShiftQ when others;
-    with i_w_en select
-    s_SignedLoadD <= i_SignedLoad when '1',
-        s_SignedLoadQ when others;
-    with i_w_en select
-    s_lbD <= i_lb when '1',
-        s_lbQ when others;
-    with i_w_en select
-    s_lhD <= i_lh when '1',
-        s_lhQ when others;
-    with i_w_en select
-    s_DMemWrD <= i_DMemWr when '1',
-        s_DMemWrQ when others;
-    with i_w_en select
-    s_MemtoRegD <= i_MemtoReg when '1',
-        s_MemtoRegQ when others;
-    with i_w_en select
-    s_RegWrD <= i_RegWr when '1',
-        s_RegWrQ when others;
-    with i_w_en select
-    s_RegWrAddrD <= i_RegWrAddr when '1',
-        s_RegWrAddrQ when others;
-    with i_w_en select
-    s_HaltD <= i_Halt when '1',
-        s_HaltQ when others;
-    with i_w_en select
-    s_jalD <= i_jal when '1',
-        s_jalQ when others;
-    with i_w_en select
-    s_PCPlus4D <= i_PCPlus4 when '1',
-        s_PCPlus4Q when others;
-    with i_w_en select
-    s_ExtenderOutD <= i_ExtenderOut when '1',
-        s_ExtenderOutQ when others;
-    with i_w_en select
-    s_InstrD <= i_Instr when '1',
-        s_InstrQ when others;
+    -- Create a multiplexed input to the FF based on i_WE and i_stall   
+    process (i_w_en, i_stall)
+    begin
+        if (i_stall = '1') then 
+          s_RegRead1D     <= x"00000000";
+          s_RegRead2D     <= x"00000000";
+          s_ImmediateD    <= x"00000000";
+          s_ALUControlD   <= "1111"; --default
+          s_ALUSrcD       <= '0';
+          s_OvflDetD      <= '0';
+          s_ShiftVarD     <= '0';
+          s_ShiftD        <= '0';
+          s_SignedLoadD   <= '0';
+          s_lbD           <= '0';
+          s_lhD           <= '0';
+          s_DMemWrD       <= '0';
+          s_MemtoRegD     <= '0';
+          s_RegWrD        <= '0';
+          s_RegWrAddrD    <= "00000";
+          s_HaltD         <= '0';
+          s_jalD          <= '0';
+          s_PCPlus4D      <= x"00000000";
+          s_ExtenderOutD  <= x"00000000";
+          s_InstrD        <= x"00000000";
+        elsif (i_w_en = '1') then
+          s_RegRead1D     <= i_RegRead1;     
+          s_RegRead2D     <= i_RegRead2;     
+          s_ImmediateD    <= i_Immediate;   
+          s_ALUControlD   <= i_ALUControl;   
+          s_ALUSrcD       <= i_ALUSrc;       
+          s_OvflDetD      <= i_OvflDet;      
+          s_ShiftVarD     <= i_ShiftVar;     
+          s_ShiftD        <= i_Shift;        
+          s_SignedLoadD   <= i_SignedLoad;   
+          s_lbD           <= i_lb;           
+          s_lhD           <= i_lh;           
+          s_DMemWrD       <= i_DMemWr;       
+          s_MemtoRegD     <= i_MemtoReg;     
+          s_RegWrD        <= i_RegWr;  
+          s_RegWrAddrD    <= i_RegWrAddr;
+          s_HaltD         <= i_Halt;
+          s_jalD          <= i_jal;
+          s_PCPlus4D      <= i_PCPlus4;
+          s_ExtenderOutD  <= i_ExtenderOut;
+          s_InstrD        <= i_Instr;   
+        else
+          s_RegRead1D     <= s_RegRead1Q;
+          s_RegRead2D     <= s_RegRead2Q;
+          s_ImmediateD    <= s_ImmediateQ;
+          s_ALUControlD   <= s_ALUControlQ;
+          s_ALUSrcD       <= s_ALUSrcQ;
+          s_OvflDetD      <= s_OvflDetQ;
+          s_ShiftVarD     <= s_ShiftVarQ;
+          s_ShiftD        <= s_ShiftQ;
+          s_SignedLoadD   <= s_SignedLoadQ;
+          s_lbD           <= s_lbQ;
+          s_lhD           <= s_lhQ;
+          s_DMemWrD       <= s_DMemWrQ;
+          s_MemtoRegD     <= s_MemtoRegQ;
+          s_RegWrD        <= s_RegWrQ;
+          s_RegWrAddrD    <= s_RegWrAddrQ;
+          s_HaltD         <= s_HaltQ;
+          s_jalD          <= s_jalQ;
+          s_PCPlus4D      <= s_PCPlus4Q;
+          s_ExtenderOutD  <= s_ExtenderOutQ;
+          s_InstrD        <= s_InstrQ; 
+        end if;
+      end process;
 
     -- This process handles the asyncrhonous reset and
     -- synchronous write. We want to be able to reset 

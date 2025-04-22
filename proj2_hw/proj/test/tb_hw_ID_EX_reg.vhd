@@ -28,6 +28,7 @@ architecture behavior of  tb_hw_ID_EX_reg is
         port(i_w_en        : in std_logic;
              i_reset       : in std_logic;
              i_clock       : in std_logic;
+             i_stall       : in std_logic;
          
              i_PCPlus4     : in std_logic_vector(31 downto 0);
              i_Instr       : in std_logic_vector(31 downto 0);
@@ -74,6 +75,7 @@ architecture behavior of  tb_hw_ID_EX_reg is
 
     signal CLK, RST        : std_logic := '0';
     signal s_i_w_en        : std_logic;
+    signal s_i_stall       : std_logic;
 
     signal s_i_PCPlus4     : std_logic_vector(31 downto 0);
     signal s_i_Instr       : std_logic_vector(31 downto 0);
@@ -121,6 +123,7 @@ begin
 
   DUT: ID_EX_reg_hw
   port map(i_w_en          => s_i_w_en,
+           i_stall         => s_i_stall,
            i_reset         => RST,       
            i_clock         => CLK,       
            i_PCPlus4       => s_i_PCPlus4,
@@ -176,11 +179,13 @@ begin
   begin
 
     RST <= '1';
-    wait for cCLK_PER;
+    wait for gCLK_HPER;
     RST <= '0';
+    wait for gCLK_HPER;
 
     --Test 1: write disabled
     s_i_w_en        <= '0';
+    s_i_stall       <= '0';
     s_i_PCPlus4     <= x"DEADBEEF";
     s_i_Instr       <= x"DEADBEEF";
     s_i_RegRead1    <= x"DEADBEEF";
@@ -202,10 +207,48 @@ begin
     s_i_ExtenderOut <= x"DEADBEEF";
     s_i_Halt        <= '1';
     wait for cCLK_PER;
+    --expect all zeroes
+    assert (s_o_PCPlus4 = x"00000000")
+    report "failed test 1" severity error;
 
     --Test 2: write enabled
     s_i_w_en      <= '1';
     wait for cCLK_PER;
+    assert (s_o_PCPlus4 = x"DEADBEEF")
+    report "failed test 2" severity error;
+
+    --Test 3: stall
+    s_i_w_en        <= '1';
+    s_i_stall       <= '1';
+    s_i_PCPlus4     <= x"C0FFEEEE";
+    s_i_Instr       <= x"C0FFEEEE";
+    s_i_RegRead1    <= x"C0FFEEEE";
+    s_i_RegRead2    <= x"C0FFEEEE";
+    s_i_Immediate   <= x"C0FFEEEE";
+    s_i_ALUControl  <= "0011";
+    s_i_jal         <= '1';
+    s_i_ALUSrc      <= '1';
+    s_i_OvflDet     <= '1';
+    s_i_ShiftVar    <= '1';
+    s_i_Shift       <= '1';
+    s_i_SignedLoad  <= '1';
+    s_i_lb          <= '1';
+    s_i_lh          <= '1';
+    s_i_DMemWr      <= '1';
+    s_i_MemtoReg    <= '1';
+    s_i_RegWr       <= '1';
+    s_i_RegWrAddr   <= "10101";
+    s_i_ExtenderOut <= x"C0FFEEEE";
+    s_i_Halt        <= '1';
+    wait for cCLK_PER;
+    assert (s_o_PCPlus4 = x"00000000")
+    report "failed test 3" severity error;
+
+    --Test 4:
+    s_i_stall       <= '0';
+    wait for cCLK_PER;
+    assert (s_o_PCPlus4 = x"C0FFEEEE")
+    report "failed test 4" severity error;
 
     wait;
   end process;
