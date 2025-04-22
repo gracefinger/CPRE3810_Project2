@@ -19,6 +19,7 @@ use IEEE.std_logic_1164.all;
 
 entity PC is
     port(i_w_en        : in std_logic;                        -- write enable input
+         i_stall       : in std_logic;                        -- stall signal
          i_reset       : in std_logic;                        -- reset input
          i_clock       : in std_logic;                        -- clock signal
          i_Data        : in std_logic_vector(31 downto 0);   -- data vector input
@@ -28,13 +29,19 @@ end PC;
 architecture mixed of PC is
     signal s_D    : std_logic_vector(31 downto 0);
     signal s_Q    : std_logic_vector(31 downto 0);
+
+    -- Combined write enable that considers both normal write enable and stall
+    signal s_effective_w_en : std_logic;
   
   begin
   
     o_out <= s_Q;
+
+    -- Calculate effective write enable (disable writes when stalled)
+    s_effective_w_en <= i_w_en and (not i_stall);
     
     -- Create a multiplexed input to the FF based on i_WE
-    with i_w_en select
+    with s_effective_w_en select
       s_D <= i_Data when '1',
              s_Q when others;
     
