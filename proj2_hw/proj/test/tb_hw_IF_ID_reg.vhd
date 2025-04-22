@@ -104,6 +104,17 @@ begin
     assert(s_o_Instr = x"C0FFEEEE")
     report "Test 3 failed: incorrect Instr" severity error;
 
+    --Test 4: stall is high
+    s_i_w_en      <= '1';
+    s_i_stall     <= '0';
+    s_i_PCPlus4   <= x"11111111";
+    s_i_Instr     <= x"22222222";
+    wait for cCLK_PER;
+    assert(s_o_PCPlus4 = x"11111111")
+    report "Test 4 failed: incorrect PC" severity error;
+    assert(s_o_Instr = x"22222222")
+    report "Test 4 failed: incorrect Instr" severity error;
+
     wait;
   end process;
 
