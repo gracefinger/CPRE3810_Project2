@@ -208,7 +208,20 @@ architecture structure of MIPS_Processor is
   signal s_lhMux_d3    : std_logic_vector(31 downto 0);
   signal s_lhMux_sel   : std_logic_vector(1 downto 0);
 
+  --output signals for hazard detection
+  signal s_IF_ID_stall    : std_logic;
+  signal s_ID_EX_stall    : std_logic;
+  signal s_EX_MEM_stall   : std_logic;
+  signal s_MEM_WB_stall   : std_logic;
+  signal s_PC_stall       : std_logic;
+  signal s_IF_ID_flush    : std_logic;
+  signal s_ID_EX_flush    : std_logic;
+  signal s_EX_MEM_flush   : std_logic;
+  signal s_MEM_WB_flush   : std_logic;
+
   signal s_DecodeDMemWr : std_logic;
+  signal s_fetchBranch : std_logic; --signal out of fetch that tells HDU whether or not instruction in ID is branching
+  signal s_lw_stall     : std_logic; --dummy signal for now TODO 
 
   component mem is
     generic(ADDR_WIDTH : integer;
@@ -264,6 +277,7 @@ architecture structure of MIPS_Processor is
          i_bne       : in std_logic;
          i_instr     : in std_logic_vector(31 downto 0);
          i_ext_imm   : in std_logic_vector(31 downto 0);
+         o_branch    : out std_logic;
          o_PCMux     : out std_logic;
          o_nextPC    : out std_logic_vector(31 downto 0);
          o_PCplus4   : out std_logic_vector(31 downto 0));
@@ -515,7 +529,6 @@ architecture structure of MIPS_Processor is
         i_MEM_RegWrAddr : in std_logic_vector(4 downto 0);
         i_MEM_RegWr     : in std_logic;
         i_branch        : in std_logic;
-        i_branch_chk    : in std_logic;
         i_lw_stall      : in std_logic;
         i_EX_halt       : in std_logic;
         i_MEM_halt      : in std_logic;
@@ -569,6 +582,8 @@ begin
   s_lhMux_sel <= s_MEM_WB_SignedLoad & s_MEM_WB_DMemAddr(1);
 
   -- s_PCMux <= '0';
+
+  s_lw_stall <= '0'; --DUMMY SIGNAL TAKE IT OUT AFTER FORWARDING UNIT FIGURED OUT
 
   IMem: mem
     generic map(ADDR_WIDTH => ADDR_WIDTH,
@@ -642,6 +657,7 @@ begin
            i_bne      => s_Bne,
            i_instr    => s_IF_ID_Instr,
            i_ext_imm  => s_ExtenderOut,
+           o_branch   => s_fetchBranch,
            o_PCMux    => s_PCMux,
            o_nextPC   => s_NextPC,      
            o_PCplus4  => s_PC4Const);
@@ -920,28 +936,27 @@ LH_MUX: mux4t1_32
 
   hazDetect: hazardDetectionUnit
   port map(
-          i_opcode        => --ID Opcode
-          i_funct         => --ID Funct
-          i_rsAddress     => --ID rs address
-          i_rtAddress     => --ID rt address
-          i_EX_RegWrAddr  => --EX RegWrAddress
-          i_EX_RegWr      => --EX RegWr signal
-          i_MEM_RegWrAddr => --MEM RegWrAddress
-          i_MEM_RegWr     => --MEM RegWr signal
-          i_branch        => --branch signal from ID (ALU)
-          i_branch_chk    => --branch chk signal from ID (eq?)
-          i_lw_stall      => --signal from somewhere caused by lw
-          i_EX_halt       => --halt from EX
-          i_MEM_halt      => --halt from MEM
-          o_IF_ID_stall   => --OUTPUT should IF_ID stall
-          o_ID_EX_stall   => --OUTPUT should ID_EX stall --ALWAYS 0
-          o_EX_MEM_stall  => --OUTPUT should EX_MEM stall --ALWAYS 0
-          o_MEM_WB_stall  => --OUTPUT should MEM_WB stall --ALWAYS 0
-          o_PC_stall      => --OUTPUT should PC stall
-          o_IF_ID_flush   => --OUTPUT should IF_ID stall
-          o_ID_EX_flush   => --OUTPUT should ID_EX stall
-          o_EX_MEM_flush  => --OUTPUT should EX_MEM stall --ALWAYS 0
-          o_MEM_WB_flush  =>); --OUTPUT should MEM_WB stall --ALWAYS 0
+          i_opcode        => s_IF_ID_Instr(31 downto 26),--ID Opcode
+          i_funct         => s_IF_ID_Instr(5 downto 0),  --ID Funct
+          i_rsAddress     => s_IF_ID_Instr(25 downto 21),--ID rs address
+          i_rtAddress     => s_IF_ID_Instr(20 downto 16),--ID rt address
+          i_EX_RegWrAddr  => s_ID_EX_RegWrAddr,          --RegWrAddress of instruction in EX
+          i_EX_RegWr      => s_ID_EX_RegWr,              --RegWr signal of instruction in EX
+          i_MEM_RegWrAddr => s_MEM_WB_RegWrAddr,         --RegWrAddress of instruction in MEM
+          i_MEM_RegWr     => s_MEM_WB_RegWr,             --RegWr signal of instruction in MEM
+          i_branch        => s_fetchBranch,              --branch signal from ID (ALU)
+          i_lw_stall      => s_lw_stall,                 --signal from somewhere caused by lw
+          i_EX_halt       => s_ID_EX_Halt,               --halt from EX
+          i_MEM_halt      => s_EX_MEM_Halt,              --halt from MEM
+          o_IF_ID_stall   => s_IF_ID_stall,              --OUTPUT should IF_ID stall
+          o_ID_EX_stall   => s_ID_EX_stall,              --OUTPUT should ID_EX stall --ALWAYS 0
+          o_EX_MEM_stall  => s_EX_MEM_stall,             --OUTPUT should EX_MEM stall --ALWAYS 0
+          o_MEM_WB_stall  => s_MEM_WB_stall,             --OUTPUT should MEM_WB stall --ALWAYS 0
+          o_PC_stall      => s_PC_stall,                 --OUTPUT should PC stall
+          o_IF_ID_flush   => s_IF_ID_flush,              --OUTPUT should IF_ID stall
+          o_ID_EX_flush   => s_ID_EX_flush,              --OUTPUT should ID_EX stall
+          o_EX_MEM_flush  => s_EX_MEM_flush,             --OUTPUT should EX_MEM stall --ALWAYS 0
+          o_MEM_WB_flush  => s_MEM_WB_flush);            --OUTPUT should MEM_WB stall --ALWAYS 0
 
 end structure;
 

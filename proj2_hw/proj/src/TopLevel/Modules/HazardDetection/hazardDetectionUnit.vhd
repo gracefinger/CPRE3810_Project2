@@ -12,7 +12,6 @@ entity hazardDetectionUnit is
         i_MEM_RegWrAddr : in std_logic_vector(4 downto 0);
         i_MEM_RegWr     : in std_logic;
         i_branch        : in std_logic;
-        i_branch_chk    : in std_logic;
         i_lw_stall      : in std_logic;
         i_EX_halt       : in std_logic;
         i_MEM_halt      : in std_logic;
