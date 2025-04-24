@@ -220,7 +220,6 @@ architecture structure of MIPS_Processor is
   signal s_MEM_WB_flush   : std_logic;
 
   signal s_DecodeDMemWr : std_logic;
-  signal s_fetchBranch : std_logic; --signal out of fetch that tells HDU whether or not instruction in ID is branching
   signal s_lw_stall     : std_logic; --dummy signal for now TODO 
 
   component mem is
@@ -277,7 +276,6 @@ architecture structure of MIPS_Processor is
          i_bne       : in std_logic;
          i_instr     : in std_logic_vector(31 downto 0);
          i_ext_imm   : in std_logic_vector(31 downto 0);
-         o_branch    : out std_logic;
          o_PCMux     : out std_logic;
          o_nextPC    : out std_logic_vector(31 downto 0);
          o_PCplus4   : out std_logic_vector(31 downto 0));
@@ -657,7 +655,6 @@ begin
            i_bne      => s_Bne,
            i_instr    => s_IF_ID_Instr,
            i_ext_imm  => s_ExtenderOut,
-           o_branch   => s_fetchBranch,
            o_PCMux    => s_PCMux,
            o_nextPC   => s_NextPC,      
            o_PCplus4  => s_PC4Const);
@@ -944,7 +941,7 @@ LH_MUX: mux4t1_32
           i_EX_RegWr      => s_ID_EX_RegWr,              --RegWr signal of instruction in EX
           i_MEM_RegWrAddr => s_MEM_WB_RegWrAddr,         --RegWrAddress of instruction in MEM
           i_MEM_RegWr     => s_MEM_WB_RegWr,             --RegWr signal of instruction in MEM
-          i_branch        => s_fetchBranch,              --branch signal from ID (ALU)
+          i_branch        => s_PCMux,                    --branch signal from ID
           i_lw_stall      => s_lw_stall,                 --signal from somewhere caused by lw
           i_EX_halt       => s_ID_EX_Halt,               --halt from EX
           i_MEM_halt      => s_EX_MEM_Halt,              --halt from MEM
