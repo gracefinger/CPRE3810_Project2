@@ -4,7 +4,7 @@
 -- Project 2
 -------------------------------------------------------------------------
 
--- ID_EX_reg.vhd
+-- ID_EX_reg_hw.vhd
 -------------------------------------------------------------------------
 -- DESCRIPTION: This file contains a structural implementation of
 -- an N-bit register utilizing N D Flip Flops with parallel
@@ -17,11 +17,11 @@
 library IEEE;
 use IEEE.std_logic_1164.all;
 
-entity ID_EX_reg is
+entity ID_EX_reg_hw is
     port(i_w_en        : in std_logic;
+         i_stall       : in std_logic;
          i_reset       : in std_logic;
          i_clock       : in std_logic;
-
          i_RegRead1    : in std_logic_vector(31 downto 0);
          i_RegRead2    : in std_logic_vector(31 downto 0);
          i_Immediate   : in std_logic_vector(31 downto 0);
@@ -37,7 +37,6 @@ entity ID_EX_reg is
          i_MemtoReg    : in std_logic;
          i_RegWr       : in std_logic;
          i_RegWrAddr   : in std_logic_vector(4 downto 0);
-        -- i_RegWrData   : in std_logic_vector(31 downto 0);
          i_Halt        : in std_logic;
          i_jal         : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
@@ -59,15 +58,14 @@ entity ID_EX_reg is
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
          o_RegWrAddr   : out std_logic_vector(4 downto 0);
-        -- o_RegWrData   : out std_logic_vector(31 downto 0);
          o_Halt        : out std_logic;
          o_jal         : out std_logic;
          o_PCPlus4     : out std_logic_vector(31 downto 0);
          o_ExtenderOut : out std_logic_vector(31 downto 0);
          o_Instr       : out std_logic_vector(31 downto 0));
-end ID_EX_reg;
+end ID_EX_reg_hw;
 
-architecture mixed of ID_EX_reg is
+architecture mixed of ID_EX_reg_hw is
     signal s_RegRead1D, s_RegRead1Q       : std_logic_vector(31 downto 0);
     signal s_RegRead2D, s_RegRead2Q       : std_logic_vector(31 downto 0);
     signal s_ImmediateD, s_ImmediateQ     : std_logic_vector(31 downto 0);
@@ -83,99 +81,181 @@ architecture mixed of ID_EX_reg is
     signal s_MemtoRegD, s_MemtoRegQ       : std_logic;
     signal s_RegWrD, s_RegWrQ             : std_logic;
     signal s_RegWrAddrD, s_RegWrAddrQ     : std_logic_vector(4 downto 0);
-    --signal s_RegWrDataD, s_RegWrDataQ     : std_logic_vector(31 downto 0); 
     signal s_HaltD, s_HaltQ               : std_logic;
     signal s_jalD, s_jalQ                 : std_logic;
     signal s_PCPlus4D, s_PCPlus4Q         : std_logic_vector(31 downto 0);
     signal s_ExtenderOutD, s_ExtenderOutQ : std_logic_vector(31 downto 0);
     signal s_InstrD, s_InstrQ             : std_logic_vector(31 downto 0);
+
+    signal s_effective_w_en : std_logic;
+
+    signal s_stall_RegRead1    : std_logic_vector(31 downto 0);
+    signal s_stall_RegRead2    : std_logic_vector(31 downto 0);
+    signal s_stall_Immediate   : std_logic_vector(31 downto 0);
+    signal s_stall_ALUControl  : std_logic_vector(3 downto 0);
+    signal s_stall_ALUSrc      : std_logic;
+    signal s_stall_OvflDet     : std_logic;
+    signal s_stall_ShiftVar    : std_logic;
+    signal s_stall_Shift       : std_logic;
+    signal s_stall_SignedLoad  : std_logic;
+    signal s_stall_lb          : std_logic;
+    signal s_stall_lh          : std_logic;
+    signal s_stall_DMemWr      : std_logic;
+    signal s_stall_MemtoReg    : std_logic;
+    signal s_stall_RegWr       : std_logic;
+    signal s_stall_RegWrAddr   : std_logic_vector(4 downto 0);
+    signal s_stall_Halt        : std_logic;
+    signal s_stall_jal         : std_logic;
+    signal s_stall_PCPlus4     : std_logic_vector(31 downto 0);
+    signal s_stall_ExtenderOut : std_logic_vector(31 downto 0);
+    signal s_stall_Instr       : std_logic_vector(31 downto 0);
   
   begin
   
-    o_RegRead1       <= s_RegRead1Q;   
-    o_RegRead2       <= s_RegRead2Q;   
-    o_Immediate      <= s_ImmediateQ;  
-    o_ALUControl     <= s_ALUControlQ; 
-    o_ALUSrc         <= s_ALUSrcQ;
-    o_OvflDet        <= s_OvflDetQ;
-    o_ShiftVar       <= s_ShiftVarQ;
-    o_Shift          <= s_ShiftQ;
-    o_SignedLoad     <= s_SignedLoadQ;
-    o_lb             <= s_lbQ;
-    o_lh             <= s_lhQ;
-    o_DMemWr         <= s_DMemWrQ;
-    o_MemtoReg       <= s_MemtoRegQ;
-    o_RegWr          <= s_RegWrQ;
-    o_RegWrAddr      <= s_RegWrAddrQ;
-   -- o_RegWrData      <= s_RegWrDataQ;
-    o_Halt           <= s_HaltQ;
-    o_jal            <= s_jalQ;
-    o_PCPlus4        <= s_PCPlus4Q;
-    o_ExtenderOut    <= s_ExtenderOutQ;
-    o_Instr          <= s_InstrQ;
+    o_RegRead1       <= s_stall_RegRead1;   
+    o_RegRead2       <= s_stall_RegRead2;   
+    o_Immediate      <= s_stall_Immediate;  
+    o_ALUControl     <= s_stall_ALUControl; 
+    o_ALUSrc         <= s_stall_ALUSrc;     
+    o_OvflDet        <= s_stall_OvflDet;    
+    o_ShiftVar       <= s_stall_ShiftVar;   
+    o_Shift          <= s_stall_Shift;      
+    o_SignedLoad     <= s_stall_SignedLoad; 
+    o_lb             <= s_stall_lb;         
+    o_lh             <= s_stall_lh;         
+    o_DMemWr         <= s_stall_DMemWr;     
+    o_MemtoReg       <= s_stall_MemtoReg;   
+    o_RegWr          <= s_stall_RegWr;      
+    o_RegWrAddr      <= s_stall_RegWrAddr;  
+    o_Halt           <= s_stall_Halt;       
+    o_jal            <= s_stall_jal;        
+    o_PCPlus4        <= s_stall_PCPlus4;    
+    o_ExtenderOut    <= s_stall_ExtenderOut;
+    o_Instr          <= s_stall_Instr;      
+
+    s_effective_w_en <= i_w_en and (not i_stall);         
+
+    --SIGNALS TO SET OUTPUTS TO ZERO; KEEPS VALUE STORED
+    with i_stall select
+    s_stall_RegRead1 <= x"00000000" when '1',
+        s_RegRead1Q when others;
+    with i_stall select
+    s_stall_RegRead2 <= x"00000000" when '1',
+        s_RegRead2Q when others;
+    with i_stall select
+    s_stall_Immediate <= x"00000000" when '1',
+        s_ImmediateQ when others;
+    with i_stall select
+    s_stall_ALUControl <= "1111" when '1',
+        s_ALUControlQ when others;
+    with i_stall select
+    s_stall_ALUSrc <= '0' when '1',
+        s_ALUSrcQ when others;
+    with i_stall select
+    s_stall_OvflDet <= '0' when '1',
+        s_OvflDetQ when others;
+    with i_stall select
+    s_stall_ShiftVar <= '0' when '1',
+        s_ShiftVarQ when others;
+    with i_stall select
+    s_stall_Shift <= '0' when '1',
+        s_ShiftQ when others;
+    with i_stall select
+    s_stall_SignedLoad <= '0' when '1',
+        s_SignedLoadQ when others;
+    with i_stall select
+    s_stall_lb <= '0' when '1',
+        s_lbQ when others;
+    with i_stall select
+    s_stall_lh <= '0' when '1',
+        s_lhQ when others;
+    with i_stall select
+    s_stall_DMemWr <= '0' when '1',
+        s_DMemWrQ when others;
+    with i_stall select
+    s_stall_MemtoReg <= '0' when '1',
+        s_MemtoRegQ when others;
+    with i_stall select
+    s_stall_RegWr <= '0' when '1',
+        s_RegWrQ when others;
+    with i_stall select
+    s_stall_RegWrAddr <= "00000" when '1',
+        s_RegWrAddrQ when others;
+    with i_stall select
+    s_stall_Halt <= '0' when '1',
+        s_HaltQ when others;
+    with i_stall select
+    s_stall_jal <= '0' when '1',
+        s_jalQ when others;
+    with i_stall select
+    s_stall_PCPlus4 <= x"00000000" when '1',
+        s_PCPlus4Q when others;
+    with i_stall select
+    s_stall_ExtenderOut <= x"00000000" when '1',
+        s_ExtenderOutQ when others;
+    with i_stall select
+    s_stall_Instr <= x"00000000" when '1',
+        s_InstrQ when others;
     
     -- Create a multiplexed input to the FF based on i_WE       
-    with i_w_en select
+    with s_effective_w_en select
     s_RegRead1D <= i_RegRead1 when '1',
         s_RegRead1Q when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_RegRead2D <= i_RegRead2 when '1',
         s_RegRead2Q when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_ImmediateD <= i_Immediate when '1',
         s_ImmediateQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_ALUControlD <= i_ALUControl when '1',
         s_ALUControlQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_ALUSrcD <= i_ALUSrc when '1',
         s_ALUSrcQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_OvflDetD <= i_OvflDet when '1',
         s_OvflDetQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_ShiftVarD <= i_ShiftVar when '1',
         s_ShiftVarQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_ShiftD <= i_Shift when '1',
         s_ShiftQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_SignedLoadD <= i_SignedLoad when '1',
         s_SignedLoadQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_lbD <= i_lb when '1',
         s_lbQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_lhD <= i_lh when '1',
         s_lhQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_DMemWrD <= i_DMemWr when '1',
         s_DMemWrQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_MemtoRegD <= i_MemtoReg when '1',
         s_MemtoRegQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_RegWrD <= i_RegWr when '1',
         s_RegWrQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_RegWrAddrD <= i_RegWrAddr when '1',
         s_RegWrAddrQ when others;
-   -- with i_w_en select
-    --s_RegWrDataD <= i_RegWrData when '1',
-    --    s_RegWrDataQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_HaltD <= i_Halt when '1',
         s_HaltQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_jalD <= i_jal when '1',
         s_jalQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_PCPlus4D <= i_PCPlus4 when '1',
         s_PCPlus4Q when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_ExtenderOutD <= i_ExtenderOut when '1',
         s_ExtenderOutQ when others;
-    with i_w_en select
+    with s_effective_w_en select
     s_InstrD <= i_Instr when '1',
         s_InstrQ when others;
 
@@ -201,7 +281,6 @@ architecture mixed of ID_EX_reg is
         s_MemtoRegQ     <= '0';
         s_RegWrQ        <= '0';
         s_RegWrAddrQ    <= "00000";
-       -- s_RegWrDataQ    <= x"00000000";
         s_HaltQ         <= '0';
         s_jalQ          <= '0';
         s_PCPlus4Q      <= x"00000000";
@@ -223,7 +302,6 @@ architecture mixed of ID_EX_reg is
         s_MemtoRegQ     <= s_MemtoRegD;     
         s_RegWrQ        <= s_RegWrD;  
         s_RegWrAddrQ    <= s_RegWrAddrD;
-        --s_RegWrDataQ    <= s_RegWrDataD;    
         s_HaltQ         <= s_HaltD;
         s_jalQ          <= s_jalD;
         s_PCPlus4Q      <= s_PCPlus4D;

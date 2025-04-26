@@ -382,8 +382,10 @@ architecture structure of MIPS_Processor is
   end component;
 
   -- PIPELINE REGISTERS
-  component IF_ID_reg is 
+  component IF_ID_reg_hw is 
     port(i_w_en        : in std_logic;
+         i_stall       : in std_logic;
+         i_flush       : in std_logic;
          i_reset       : in std_logic;
          i_clock       : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
@@ -392,11 +394,11 @@ architecture structure of MIPS_Processor is
          o_Instr       : out std_logic_vector(31 downto 0));
   end component;
 
-  component ID_EX_reg is
+  component ID_EX_reg_hw is
     port(i_w_en        : in std_logic;
+         i_stall       : in std_logic;
          i_reset       : in std_logic;
          i_clock       : in std_logic;
-       
          i_RegRead1    : in std_logic_vector(31 downto 0);
          i_RegRead2    : in std_logic_vector(31 downto 0);
          i_Immediate   : in std_logic_vector(31 downto 0);
@@ -556,15 +558,6 @@ begin
   s_lbMux_d1  <= x"000000" & s_MEM_WB_DMemOut(15 downto 8);
   s_lbMux_d2  <= x"000000" & s_MEM_WB_DMemOut(23 downto 16);
   s_lbMux_d3  <= x"000000" & s_MEM_WB_DMemOut(31 downto 24);
-  --s_lbMux_d4  <= (31 downto 8 => s_MEM_WB_DMemOut(7)) & s_MEM_WB_DMemOut(7 downto 0);
-  --s_lbMux_d5  <= (31 downto 8 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 8);
-  --s_lbMux_d6  <= (31 downto 8 => s_MEM_WB_DMemOut(23)) & s_MEM_WB_DMemOut(23 downto 16);
-  --s_lbMux_d7  <= (31 downto 8 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 24);
-  --s_lbMux_d4 <= (23 downto 0 => s_MEM_WB_DMemOut(7)) & s_MEM_WB_DMemOut(7 downto 0);
-  --s_lbMux_d5  <= (23 downto 0 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 8);
-  --s_lbMux_d6  <= (23 downto 0 => s_MEM_WB_DMemOut(23)) & s_MEM_WB_DMemOut(23 downto 16);
-  --s_lbMux_d7  <= (23 downto 0 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 24);
-  --s_lbMux_d4 <= (24 => s_MEM_WB_DMemOut(7)) & s_MEM_WB_DMemOut(7 downto 0);
   s_lbMux_d4 <= s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7) & s_MEM_WB_DMemOut(7 downto 0);
   s_lbMux_d5  <= s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15 downto 8);
   s_lbMux_d6  <= s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23) & s_MEM_WB_DMemOut(23 downto 16);
@@ -573,13 +566,9 @@ begin
   
   s_lhMux_d0  <= x"0000" & s_MEM_WB_DMemOut(15 downto 0);
   s_lhMux_d1  <= x"0000" & s_MEM_WB_DMemOut(31 downto 16);
-  --s_lhMux_d2  <= (31 downto 16 => s_MEM_WB_DMemOut(15)) & s_MEM_WB_DMemOut(15 downto 0);
-  --s_lhMux_d3  <= (31 downto 16 => s_MEM_WB_DMemOut(31)) & s_MEM_WB_DMemOut(31 downto 16);
   s_lhMux_d2  <= s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15) & s_MEM_WB_DMemOut(15 downto 0);
   s_lhMux_d3  <= s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31) & s_MEM_WB_DMemOut(31 downto 16);
   s_lhMux_sel <= s_MEM_WB_SignedLoad & s_MEM_WB_DMemAddr(1);
-
-  -- s_PCMux <= '0';
 
   s_lw_stall <= '0'; --DUMMY SIGNAL TAKE IT OUT AFTER FORWARDING UNIT FIGURED OUT
 
@@ -664,8 +653,10 @@ begin
            i_B       => s_RegRead2,
            o_isZero  => s_Zero);
 
-  IF_ID_Register: IF_ID_reg
+  IF_ID_Register: IF_ID_reg_hw
   port map(i_w_en    => '1',
+           i_stall   => s_IF_ID_stall,
+           i_flush   => s_IF_ID_flush,
            i_reset   => iRST,
            i_clock   => iCLK,
            i_PCPlus4 => s_PCplus4,
@@ -673,8 +664,9 @@ begin
            o_PCPlus4 => s_IF_ID_PCPlus4,
            o_Instr   => s_IF_ID_Instr);
   
-  ID_EX_Register: ID_EX_reg
+  ID_EX_Register: ID_EX_reg_hw
   port map(i_w_en          => '1',
+           i_stall         => s_ID_EX_stall,
            i_reset         => iRST,
            i_clock         => iCLK,
            i_RegRead1      => s_RegRead1,

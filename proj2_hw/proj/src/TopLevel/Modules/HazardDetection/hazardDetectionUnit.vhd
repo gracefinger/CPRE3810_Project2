@@ -259,6 +259,8 @@ begin
                     when others =>
                         s_dataHazard <= '0';
                 end case;
+            when others =>
+                s_dataHazard <= '0';
         end case;
     end process;
     
