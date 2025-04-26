@@ -413,10 +413,11 @@ begin
     s_EXMEM_i_ALUInputB     <= x"00000000";
     s_EXMEM_i_jal           <= s_IDEX_o_jal;
     s_EXMEM_i_PCPlus4       <= s_IDEX_o_PCPlus4;
+    wait for cCLK_PER;
 
     -- Cycle 4: data dependency hazard is detected here, stall next cycle
     s_PC_i_stall            <= '1';
-    s_PC_i_Data             <= x"0040000C";
+    s_PC_i_Data             <= x"00400008";
         -- addi is in fetch again
     s_IFID_i_flush          <= '0';
     s_IFID_i_Instr          <= x"20210001";
@@ -469,14 +470,15 @@ begin
     s_MEMWB_i_DMemOut       <= x"00000000";
     s_MEMWB_i_jal           <= s_EXMEM_o_jal;
     s_MEMWB_i_PCPlus4       <= s_EXMEM_o_PCPlus4;
+    wait for cCLK_PER;
       
     -- Cycle 5: branch false prediction hazard is detected here, flush IFID next cycle
     s_PC_i_stall            <= '1';
-    s_PC_i_Data             <= x"0040000C";
+    s_PC_i_Data             <= x"00400008";
         -- addi is in fetch again
     s_IFID_i_flush          <= '0';
     s_IFID_i_Instr          <= x"20210001";
-    s_IFID_i_PCPlus4        <= x"00400010";
+    s_IFID_i_PCPlus4        <= x"0040000C";
     s_IFID_i_stall          <= '1';
         -- bne is in decode again
     s_IDEX_i_stall          <= '1';
@@ -526,17 +528,18 @@ begin
     s_MEMWB_i_jal           <= s_EXMEM_o_jal;
     s_MEMWB_i_PCPlus4       <= s_EXMEM_o_PCPlus4;
         -- addiu is in writeback
+    wait for cCLK_PER;
 
     -- Cycle 6: PC fetches correct instruction, IFID outputs all zeroes (nop) 
     s_PC_i_stall            <= '0';
-    s_PC_i_Data             <= x"00400010";
+    s_PC_i_Data             <= x"0040000C";
         -- halt is in fetch
-    s_IFID_i_flush          <= '0';
+    s_IFID_i_flush          <= '1';
     s_IFID_i_Instr          <= x"00000000";
-    s_IFID_i_PCPlus4        <= x"0040000C";
+    s_IFID_i_PCPlus4        <= x"00400010";
     s_IFID_i_stall          <= '0';
         -- NOP is in decode
-    s_IDEX_i_stall          <= '1';
+    s_IDEX_i_stall          <= '0';
     s_IDEX_i_RegRead1       <= x"00000000";
     s_IDEX_i_RegRead2       <= x"00000001";
     s_IDEX_i_Immediate      <= x"00000001";
@@ -583,24 +586,107 @@ begin
     s_MEMWB_i_jal           <= s_EXMEM_o_jal;
     s_MEMWB_i_PCPlus4       <= s_EXMEM_o_PCPlus4;
         -- bubble is in writeback
+    wait for cCLK_PER;
 
     -- Cycle 7: ----------------------------------------------------
-        -- halt is in decode 
-        -- NOP is in execute 
-        -- bne is in memory
-        -- bubble is in writeback
+            -- halt is in decode 
+        s_IDEX_i_stall          <= '0';
+        s_IDEX_i_RegRead1       <= x"00000000";
+        s_IDEX_i_RegRead2       <= x"00000000";
+        s_IDEX_i_Immediate      <= x"00000000";
+        s_IDEX_i_ALUControl     <= "1111";
+        s_IDEX_i_ALUSrc         <= '0';
+        s_IDEX_i_OvflDet        <= '0';
+        s_IDEX_i_ShiftVar       <= '0';
+        s_IDEX_i_Shift          <= '0';
+        s_IDEX_i_SignedLoad     <= '0';
+        s_IDEX_i_lb             <= '0';
+        s_IDEX_i_lh             <= '0';
+        s_IDEX_i_DMemWr         <= '0';
+        s_IDEX_i_MemtoReg       <= '0';
+        s_IDEX_i_RegWr          <= '0';
+        s_IDEX_i_RegWrAddr      <= "00000";
+        s_IDEX_i_Halt           <= '1';
+        s_IDEX_i_jal            <= '0';
+        s_IDEX_i_PCPlus4        <= s_IFID_o_PCPlus4;
+        s_IDEX_i_ExtenderOut    <= x"00000000";
+        s_IDEX_i_Instr          <= s_IFID_o_Instr; 
+            -- NOP is in execute
+        s_EXMEM_i_SignedLoad    <= s_IDEX_o_SignedLoad;
+        s_EXMEM_i_lb            <= s_IDEX_o_lb;
+        s_EXMEM_i_lh            <= s_IDEX_o_lh;
+        s_EXMEM_i_DMemWr        <= s_IDEX_o_DMemWr;
+        s_EXMEM_i_MemtoReg      <= s_IDEX_o_MemtoReg;
+        s_EXMEM_i_RegWr         <= s_IDEX_o_RegWr;
+        s_EXMEM_i_RegWrAddr     <= s_IDEX_o_RegWrAddr;
+        s_EXMEM_i_Halt          <= s_IDEX_o_Halt;
+        s_EXMEM_i_ALUOut        <= x"00000000";
+        s_EXMEM_i_ALUInputB     <= x"00000000";
+        s_EXMEM_i_jal           <= s_IDEX_o_jal;
+        s_EXMEM_i_PCPlus4       <= s_IDEX_o_PCPlus4;
+            -- bne is in memory
+        s_MEMWB_i_SignedLoad    <= s_EXMEM_o_SignedLoad; 
+        s_MEMWB_i_lb            <= s_EXMEM_o_lb;         
+        s_MEMWB_i_lh            <= s_EXMEM_o_lh;         
+        s_MEMWB_i_MemtoReg      <= s_EXMEM_o_MemtoReg;
+        s_MEMWB_i_RegWr         <= s_EXMEM_o_RegWr;
+        s_MEMWB_i_RegWrAddr     <= s_EXMEM_o_RegWrAddr;
+        s_MEMWB_i_Halt          <= s_EXMEM_o_Halt;
+        s_MEMWB_i_DMemAddr      <= s_EXMEM_o_ALUOut;
+        s_MEMWB_i_DMemOut       <= x"00000000";
+        s_MEMWB_i_jal           <= s_EXMEM_o_jal;
+        s_MEMWB_i_PCPlus4       <= s_EXMEM_o_PCPlus4;
+            -- bubble is in writeback
+        wait for cCLK_PER;
 
     -- Cycle 8: ----------------------------------------------------
-        -- halt is in execute 
-        -- NOP is in memory 
-        -- bne is in writeback
+            -- halt is in execute
+        s_EXMEM_i_SignedLoad    <= s_IDEX_o_SignedLoad;
+        s_EXMEM_i_lb            <= s_IDEX_o_lb;
+        s_EXMEM_i_lh            <= s_IDEX_o_lh;
+        s_EXMEM_i_DMemWr        <= s_IDEX_o_DMemWr;
+        s_EXMEM_i_MemtoReg      <= s_IDEX_o_MemtoReg;
+        s_EXMEM_i_RegWr         <= s_IDEX_o_RegWr;
+        s_EXMEM_i_RegWrAddr     <= s_IDEX_o_RegWrAddr;
+        s_EXMEM_i_Halt          <= s_IDEX_o_Halt;
+        s_EXMEM_i_ALUOut        <= x"00000000";
+        s_EXMEM_i_ALUInputB     <= x"00000000";
+        s_EXMEM_i_jal           <= s_IDEX_o_jal;
+        s_EXMEM_i_PCPlus4       <= s_IDEX_o_PCPlus4;
+            -- NOP is in memory
+        s_MEMWB_i_SignedLoad    <= s_EXMEM_o_SignedLoad; 
+        s_MEMWB_i_lb            <= s_EXMEM_o_lb;         
+        s_MEMWB_i_lh            <= s_EXMEM_o_lh;         
+        s_MEMWB_i_MemtoReg      <= s_EXMEM_o_MemtoReg;
+        s_MEMWB_i_RegWr         <= s_EXMEM_o_RegWr;
+        s_MEMWB_i_RegWrAddr     <= s_EXMEM_o_RegWrAddr;
+        s_MEMWB_i_Halt          <= s_EXMEM_o_Halt;
+        s_MEMWB_i_DMemAddr      <= s_EXMEM_o_ALUOut;
+        s_MEMWB_i_DMemOut       <= x"00000000";
+        s_MEMWB_i_jal           <= s_EXMEM_o_jal;
+        s_MEMWB_i_PCPlus4       <= s_EXMEM_o_PCPlus4;
+            -- bne is in writeback
+        wait for cCLK_PER;
 
     -- Cycle 9: ----------------------------------------------------
-        -- halt is in memory 
-        -- NOP is in writeback 
+            -- halt is in memory
+        s_MEMWB_i_SignedLoad    <= s_EXMEM_o_SignedLoad; 
+        s_MEMWB_i_lb            <= s_EXMEM_o_lb;         
+        s_MEMWB_i_lh            <= s_EXMEM_o_lh;         
+        s_MEMWB_i_MemtoReg      <= s_EXMEM_o_MemtoReg;
+        s_MEMWB_i_RegWr         <= s_EXMEM_o_RegWr;
+        s_MEMWB_i_RegWrAddr     <= s_EXMEM_o_RegWrAddr;
+        s_MEMWB_i_Halt          <= s_EXMEM_o_Halt;
+        s_MEMWB_i_DMemAddr      <= s_EXMEM_o_ALUOut;
+        s_MEMWB_i_DMemOut       <= x"00000000";
+        s_MEMWB_i_jal           <= s_EXMEM_o_jal;
+        s_MEMWB_i_PCPlus4       <= s_EXMEM_o_PCPlus4;
+            -- NOP is in writeback
+        wait for cCLK_PER;
 
     -- Cycle 10: ---------------------------------------------------
         -- halt is in writeback 
+        wait for cCLK_PER;
 
     wait;
   end process;
