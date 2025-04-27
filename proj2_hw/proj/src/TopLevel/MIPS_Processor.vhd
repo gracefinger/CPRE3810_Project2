@@ -112,6 +112,8 @@ architecture structure of MIPS_Processor is
   -- Equal Detection Out
   signal s_Zero           : std_logic;
 
+  signal s_ALUOvfl        : std_logic;
+
   -- Mux outputs
   signal s_Mux1Out        : std_logic_vector(4 downto 0);
   signal s_Mux4Out        : std_logic_vector(31 downto 0);
@@ -221,6 +223,8 @@ architecture structure of MIPS_Processor is
 
   signal s_DecodeDMemWr : std_logic;
   signal s_lw_stall     : std_logic; --dummy signal for now TODO 
+  signal s_EX_MEM_Ovflw  : std_logic;
+  signal s_MEM_WB_Ovflw  : std_logic;
 
   component mem is
     generic(ADDR_WIDTH : integer;
@@ -461,6 +465,8 @@ architecture structure of MIPS_Processor is
          i_ALUInputB   : in std_logic_vector(31 downto 0);
          i_jal         : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
+         i_ALUOvflw    : in std_logic;
+         o_ALUOvflw    : out std_logic;
          o_SignedLoad  : out std_logic;
          o_lb          : out std_logic;
          o_lh          : out std_logic;
@@ -495,6 +501,8 @@ architecture structure of MIPS_Processor is
 
          i_jal         : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
+         i_ALUOvflw    : in std_logic;
+         o_ALUOvflw    : out std_logic;
        
          o_MemtoReg    : out std_logic;
          o_RegWr       : out std_logic;
@@ -682,7 +690,7 @@ begin
            i_lh            => s_lh,
            i_DMemWr        => s_DecodeDMemWr,
            i_MemtoReg      => s_MemtoReg,
-           i_RegWr         => s_ControlRegWr,
+           i_RegWr         => s_ControlRegWr and not s_IF_ID_stall,
            i_RegWrAddr     => s_DecodeRegWrAddr,
            --i_RegWrData     => s_RegWrData,
            i_Halt          => s_ControlHalt,
@@ -729,6 +737,8 @@ begin
            i_ALUInputB   => s_ID_EX_RegRead2,
            i_jal         => s_ID_EX_jal, 
            i_PCPlus4     => s_ID_EX_PCPlus4,
+           i_ALUOvflw    => s_ALUOvfl,
+           o_ALUOvflw    => s_EX_MEM_Ovflw,
            o_SignedLoad  => s_EX_MEM_SignedLoad,
            o_lb          => s_EX_MEM_lb,
            o_lh          => s_EX_MEM_lh,
@@ -760,6 +770,8 @@ begin
            i_DMemOut    => s_DMemOut,
            i_jal        => s_EX_MEM_jal,
            i_PCPlus4    => s_EX_MEM_PCPlus4,
+           i_ALUOvflw   => s_EX_MEM_Ovflw,
+           o_ALUOvflw   => s_Ovfl,
            o_MemtoReg   => s_MEM_WB_MemtoReg,
            o_RegWr      => s_MEM_WB_RegWr,
            --o_RegDst     =>
@@ -812,10 +824,10 @@ begin
            i_shamt       => s_Mux6Out,
            o_branchFlag  => s_ALUBranch,
            o_output      => s_ALUOut,
-           o_overflowOut => s_Ovfl);
+           o_overflowOut => s_ALUOvfl);
 
   programCounter: PC
-  port map(i_w_en         => '1',
+  port map(i_w_en         => not s_PC_stall,
            i_reset        => iRST,
            i_clock        => iCLK,
            i_Data         => s_MuxedPC,
@@ -931,9 +943,9 @@ LH_MUX: mux4t1_32
           i_rtAddress     => s_IF_ID_Instr(20 downto 16),--ID rt address
           i_EX_RegWrAddr  => s_ID_EX_RegWrAddr,          --RegWrAddress of instruction in EX
           i_EX_RegWr      => s_ID_EX_RegWr,              --RegWr signal of instruction in EX
-          i_MEM_RegWrAddr => s_MEM_WB_RegWrAddr,         --RegWrAddress of instruction in MEM
-          i_MEM_RegWr     => s_MEM_WB_RegWr,             --RegWr signal of instruction in MEM
-          i_branch        => s_PCMux,                    --branch signal from ID
+          i_MEM_RegWrAddr => s_EX_MEM_RegWrAddr,         --RegWrAddress of instruction in MEM
+          i_MEM_RegWr     => s_EX_MEM_RegWr,             --RegWr signal of instruction in MEM
+          i_branch        => s_PCMux,                    --signal from fetch saying instruction is jump or branch
           i_lw_stall      => s_lw_stall,                 --signal from somewhere caused by lw
           i_EX_halt       => s_ID_EX_Halt,               --halt from EX
           i_MEM_halt      => s_EX_MEM_Halt,              --halt from MEM

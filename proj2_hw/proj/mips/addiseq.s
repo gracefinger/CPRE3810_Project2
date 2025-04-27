@@ -17,9 +17,6 @@ addi  $7,  $0,  7		# Place “7? in $7
 addi  $8,  $0,  8		# Place “8? in $8
 addi  $9,  $0,  9		# Place “9? in $9
 addi  $10, $0,  10		# Place “10? in $10
-nop
-nop
-nop
-nop
+
 
 halt

@@ -1,7 +1,6 @@
 main:
 	ori $s0, $zero, 0x1234
 	j skip
-	nop
 	li $s0, 0xffffffff
 skip:
 	ori $s1, $zero, 0x1234

@@ -37,6 +37,8 @@ entity MEM_WB_reg is
 
          i_jal         : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
+         i_ALUOvflw    : in std_logic;
+         o_ALUOvflw    : out std_logic;
 
          o_SignedLoad  : out std_logic;
          o_lb          : out std_logic;
@@ -68,6 +70,7 @@ architecture mixed of MEM_WB_reg is
     signal s_DMemOutD, s_DMemOutQ         : std_logic_vector(31 downto 0);
     signal s_jalD, s_jalQ                 : std_logic;
     signal s_PCPlus4D, s_PCPlus4Q         : std_logic_vector(31 downto 0);
+    signal s_ALUOvflwD, s_ALUOvflwQ       : std_logic;
   
   begin
   
@@ -84,6 +87,7 @@ architecture mixed of MEM_WB_reg is
     o_DMemOut        <= s_DMemOutQ;
     o_jal            <= s_jalQ;
     o_PCPlus4        <= s_PCPlus4Q;
+    o_ALUOvflw       <= s_ALUOvflwQ;
     
     -- Create a multiplexed input to the FF based on i_WE
     with i_w_en select
@@ -125,6 +129,9 @@ architecture mixed of MEM_WB_reg is
     with i_w_en select
     s_PCPlus4D <= i_PCPlus4 when '1',
         s_PCPlus4Q when others;
+    with i_w_en select
+    s_ALUOvflwD <= i_ALUOvflw when '1',
+        s_ALUOvflwQ when others;
 
 
     -- This process handles the asyncrhonous reset and
@@ -147,6 +154,7 @@ architecture mixed of MEM_WB_reg is
         s_DMemOutQ      <= x"00000000";
         s_jalQ          <= '0';
         s_PCPlus4Q      <= x"00000000";
+        s_ALUOvflwQ     <= '0';
       elsif (rising_edge(i_clock)) then
         s_SignedLoadQ   <= s_SignedLoadD;  
         s_lbQ           <= s_lbD;
@@ -161,6 +169,7 @@ architecture mixed of MEM_WB_reg is
         s_DMemOutQ      <= s_DMemOutD;
         s_jalQ          <= s_jalD;
         s_PCPlus4Q      <= s_PCPlus4D;
+        s_ALUOvflwQ     <= s_ALUOvflwD;
       end if;
   
     end process;

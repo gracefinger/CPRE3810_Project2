@@ -33,10 +33,19 @@ architecture mixed of IF_ID_reg_hw is
     signal s_PCPlus4Q : std_logic_vector(31 downto 0);
     signal s_InstrD   : std_logic_vector(31 downto 0);
     signal s_InstrQ   : std_logic_vector(31 downto 0);
+    signal s_ToFlushOrNotToFlush    : std_logic_vector(31 downto 0);
     
     -- Combined write enable that considers both normal write enable and stall
     signal s_effective_w_en  : std_logic;
     signal s_effective_reset : std_logic;
+
+    component mux2t1_N is
+        generic(N : integer := 32); 
+        port(i_S          : in std_logic;
+             i_D0         : in std_logic_vector(N-1 downto 0);
+             i_D1         : in std_logic_vector(N-1 downto 0);
+             o_O          : out std_logic_vector(N-1 downto 0));
+      end component;
     
 begin
     -- Output assignments
@@ -45,6 +54,13 @@ begin
     
     -- Calculate effective write enable (disable writes when stalled)
     s_effective_w_en <= i_w_en and (not i_stall);
+
+    PCMux: mux2t1_N
+    generic map(N => 32)
+    port map(i_S          => i_flush,
+             i_D0         => i_Instr,
+             i_D1         => x"00000000",
+             o_O          => s_ToFlushOrNotToFlush);
 
     -- Calculate effective reset signal (resets on flush)
     s_effective_reset <= i_reset or i_flush;
@@ -55,7 +71,7 @@ begin
                       s_PCPlus4Q when others;
     
     with s_effective_w_en select
-        s_InstrD <= i_Instr when '1',
+        s_InstrD <= s_ToFlushOrNotToFlush when '1',
                     s_InstrQ when others;
     
     -- This process handles the asynchronous reset and
