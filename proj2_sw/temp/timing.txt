@@ -1,0 +1,105 @@
+
+#
+# CprE 381 toolflow Timing dump
+#
+
+FMax: 34.07mhz Clk Constraint: 20.00ns Slack: -9.35ns
+
+The path is given below
+
+ ===================================================================
+ From Node    : regFile:RegisterFile|reg_N:\G_32_REG:16:REGI|dffg:\G_NBit_DFF:1:DFFI|s_Q
+ To Node      : PC:programCounter|s_Q[3]
+ Launch Clock : iCLK (INVERTED)
+ Latch Clock  : iCLK
+ Data Arrival Path:
+ Total (ns)  Incr (ns)     Type  Element
+ ==========  ========= ==  ====  ===================================
+     10.000     10.000           launch edge time
+     13.204      3.204  F        clock network delay
+     13.436      0.232     uTco  regFile:RegisterFile|reg_N:\G_32_REG:16:REGI|dffg:\G_NBit_DFF:1:DFFI|s_Q
+     13.436      0.000 FF  CELL  RegisterFile|\G_32_REG:16:REGI|\G_NBit_DFF:1:DFFI|s_Q|q
+     14.279      0.843 FF    IC  RegisterFile|mux2|Mux30~13|datac
+     14.560      0.281 FF  CELL  RegisterFile|mux2|Mux30~13|combout
+     15.657      1.097 FF    IC  RegisterFile|mux2|Mux30~14|datad
+     15.807      0.150 FR  CELL  RegisterFile|mux2|Mux30~14|combout
+     16.012      0.205 RR    IC  RegisterFile|mux2|Mux30~15|datad
+     16.167      0.155 RR  CELL  RegisterFile|mux2|Mux30~15|combout
+     16.879      0.712 RR    IC  RegisterFile|mux2|Mux30~18|datad
+     17.018      0.139 RF  CELL  RegisterFile|mux2|Mux30~18|combout
+     17.253      0.235 FF    IC  RegisterFile|mux2|Mux30~19|datac
+     17.534      0.281 FF  CELL  RegisterFile|mux2|Mux30~19|combout
+     17.846      0.312 FF    IC  EqDet|Sub|adder2|\G_NBit_ADDER:1:ADDERI|or2|o_F~0|datab
+     18.252      0.406 FR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:1:ADDERI|or2|o_F~0|combout
+     18.480      0.228 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:6:ADDERI|or2|o_F~2|datad
+     18.635      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:6:ADDERI|or2|o_F~2|combout
+     19.034      0.399 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:6:ADDERI|or2|o_F~3|datad
+     19.189      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:6:ADDERI|or2|o_F~3|combout
+     19.393      0.204 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:6:ADDERI|or2|o_F~4|datac
+     19.680      0.287 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:6:ADDERI|or2|o_F~4|combout
+     19.883      0.203 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:6:ADDERI|or2|o_F~5|datad
+     20.038      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:6:ADDERI|or2|o_F~5|combout
+     20.243      0.205 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:7:ADDERI|or2|o_F~0|datad
+     20.398      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:7:ADDERI|or2|o_F~0|combout
+     20.625      0.227 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:9:ADDERI|or2|o_F~1|datad
+     20.780      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:9:ADDERI|or2|o_F~1|combout
+     20.984      0.204 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:10:ADDERI|or2|o_F~0|datad
+     21.139      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:10:ADDERI|or2|o_F~0|combout
+     21.366      0.227 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:13:ADDERI|or2|o_F~2|datad
+     21.521      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:13:ADDERI|or2|o_F~2|combout
+     21.725      0.204 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:13:ADDERI|or2|o_F~3|datad
+     21.880      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:13:ADDERI|or2|o_F~3|combout
+     22.105      0.225 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:16:ADDERI|or2|o_F~0|datac
+     22.392      0.287 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:16:ADDERI|or2|o_F~0|combout
+     22.595      0.203 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:16:ADDERI|or2|o_F~1|datad
+     22.750      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:16:ADDERI|or2|o_F~1|combout
+     22.953      0.203 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:16:ADDERI|or2|o_F~2|datac
+     23.240      0.287 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:16:ADDERI|or2|o_F~2|combout
+     23.469      0.229 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:19:ADDERI|or2|o_F~0|datad
+     23.624      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:19:ADDERI|or2|o_F~0|combout
+     23.827      0.203 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:19:ADDERI|or2|o_F~1|datad
+     23.982      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:19:ADDERI|or2|o_F~1|combout
+     24.187      0.205 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:19:ADDERI|or2|o_F~2|datad
+     24.342      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:19:ADDERI|or2|o_F~2|combout
+     24.573      0.231 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:22:ADDERI|or2|o_F~0|datac
+     24.860      0.287 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:22:ADDERI|or2|o_F~0|combout
+     25.489      0.629 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:22:ADDERI|or2|o_F~1|datac
+     25.776      0.287 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:22:ADDERI|or2|o_F~1|combout
+     25.980      0.204 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:22:ADDERI|or2|o_F~2|datad
+     26.135      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:22:ADDERI|or2|o_F~2|combout
+     26.355      0.220 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:25:ADDERI|or2|o_F~0|datad
+     26.510      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:25:ADDERI|or2|o_F~0|combout
+     26.715      0.205 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:25:ADDERI|or2|o_F~1|datad
+     26.870      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:25:ADDERI|or2|o_F~1|combout
+     27.076      0.206 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:25:ADDERI|or2|o_F~2|datad
+     27.231      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:25:ADDERI|or2|o_F~2|combout
+     27.655      0.424 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:26:ADDERI|or2|o_F~0|datad
+     27.810      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:26:ADDERI|or2|o_F~0|combout
+     28.021      0.211 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:29:ADDERI|or2|o_F~0|datad
+     28.176      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:29:ADDERI|or2|o_F~0|combout
+     28.380      0.204 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:29:ADDERI|or2|o_F~1|datad
+     28.535      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:29:ADDERI|or2|o_F~1|combout
+     28.739      0.204 RR    IC  EqDet|Sub|adder2|\G_NBit_ADDER:29:ADDERI|or2|o_F~2|datad
+     28.894      0.155 RR  CELL  EqDet|Sub|adder2|\G_NBit_ADDER:29:ADDERI|or2|o_F~2|combout
+     29.098      0.204 RR    IC  EqDet|or31~19|datad
+     29.253      0.155 RR  CELL  EqDet|or31~19|combout
+     29.625      0.372 RR    IC  FetchUnit|s_takeBranchAddr~0|datac
+     29.892      0.267 RF  CELL  FetchUnit|s_takeBranchAddr~0|combout
+     30.651      0.759 FF    IC  FetchUnit|o_PCMux|datad
+     30.801      0.150 FR  CELL  FetchUnit|o_PCMux|combout
+     31.806      1.005 RR    IC  PCMux|\G_NBit_MUX:3:MUXI|o|o_F~2|datab
+     32.249      0.443 RF  CELL  PCMux|\G_NBit_MUX:3:MUXI|o|o_F~2|combout
+     32.249      0.000 FF    IC  programCounter|s_Q[3]|d
+     32.353      0.104 FF  CELL  PC:programCounter|s_Q[3]
+ Data Required Path:
+ Total (ns)  Incr (ns)     Type  Element
+ ==========  ========= ==  ====  ===================================
+     20.000     20.000           latch edge time
+     22.971      2.971  R        clock network delay
+     23.003      0.032           clock pessimism removed
+     22.983     -0.020           clock uncertainty
+     23.001      0.018     uTsu  PC:programCounter|s_Q[3]
+ Data Arrival Time  :    32.353
+ Data Required Time :    23.001
+ Slack              :    -9.352 (VIOLATED)
+ ===================================================================

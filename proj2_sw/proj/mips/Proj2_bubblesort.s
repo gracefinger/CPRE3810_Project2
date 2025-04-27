@@ -1,6 +1,6 @@
 # define array
 .data
-array: .word 50, 30, 40, 20, 0, 10, -10  # array = [50, 30, 40, 20, 0, 10, -10]
+array: .word 10, 9, 8, 7, 6, 5, 4 # array = [10, 9, 8, 7, 6, 5, 4]
 .text
 .globl main
 main:
@@ -15,6 +15,8 @@ addiu $t1, $0, 0 # j = 0
 
 j outerCond
 nop
+#addiu $s2, $s0, -1 # s2 = size - 1
+
 
 loopBody:
    # check if array[j+1] < array[j]
@@ -26,7 +28,7 @@ loopBody:
    nop
    addiu $t5, $t4, 4   # t5 = *array[j+1]
    lw $s4, 0($t4)  # s4 = &array[j]
-   nop
+   #nop
    nop
    lw $s5, 0($t5)  # s5 = &array[j+1]
    nop
@@ -70,5 +72,5 @@ nop
 # else, exit
 
 Exit:
-# expect: [-10, 0, 10, 20, 30, 40, 50]
+# expect: [4, 5, 6, 7, 8, 9, 10]
 halt
