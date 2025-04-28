@@ -186,8 +186,7 @@ architecture structure of MIPS_Processor is
   --signal s_MEM_WB_RegWrData  : std_logic_vector(31 downto 0);
   signal s_MEM_WB_SignedLoad : std_logic;
   signal s_MEM_WB_lb         : std_logic;
-  signal s_MEM_WB_lh         : std_logic;
-  signal s_MEM_WB_Halt       : std_logic; 
+  signal s_MEM_WB_lh         : std_logic; 
   signal s_MEM_WB_DMemAddr   : std_logic_vector(31 downto 0);
   signal s_MEM_WB_DMemOut    : std_logic_vector(31 downto 0);
   signal s_MEM_WB_jal        : std_logic;
@@ -759,9 +758,7 @@ begin
            i_clock      => iCLK,
            i_MemtoReg   => s_EX_MEM_MemtoReg,
            i_RegWr      => s_EX_MEM_RegWr,
-           --i_RegDst     =>
            i_RegWrAddr  => s_EX_MEM_RegWrAddr,
-           --i_RegWrData  => s_EX_MEM_RegWrData,
            i_SignedLoad => s_EX_MEM_SignedLoad,
            i_lb         => s_EX_MEM_lb,
            i_lh         => s_EX_MEM_lh,
@@ -774,9 +771,7 @@ begin
            o_ALUOvflw   => s_Ovfl,
            o_MemtoReg   => s_MEM_WB_MemtoReg,
            o_RegWr      => s_MEM_WB_RegWr,
-           --o_RegDst     =>
            o_RegWrAddr  => s_MEM_WB_RegWrAddr,
-           --o_RegWrData  => s_MEM_WB_RegWrData,
            o_SignedLoad => s_MEM_WB_SignedLoad,
            o_lb         => s_MEM_WB_lb,
            o_lh         => s_MEM_WB_lh,           
