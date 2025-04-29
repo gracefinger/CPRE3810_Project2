@@ -6,4 +6,4 @@ work/
 **/__pycache__/
 *.log
 /temp
-/internal
+**/internal
