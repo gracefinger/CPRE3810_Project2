@@ -178,6 +178,7 @@ architecture structure of MIPS_Processor is
   signal s_EX_MEM_ALUInputB  : std_logic_vector(31 downto 0);
   signal s_EX_MEM_jal        : std_logic;
   signal s_EX_MEM_PCPlus4    : std_logic_vector(31 downto 0);
+  signal s_EX_MEM_RegRead2   : std_logic_vector(31 downto 0);
 
   -- MEM/WB outputs
   signal s_MEM_WB_MemtoReg   : std_logic;
@@ -462,6 +463,8 @@ architecture structure of MIPS_Processor is
          i_Halt        : in std_logic;
          i_ALUOut      : in std_logic_vector(31 downto 0);
          i_ALUInputB   : in std_logic_vector(31 downto 0);
+         i_RegRead2    : in std_logic_vector(31 downto 0);
+
          i_jal         : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
          i_ALUOvflw    : in std_logic;
@@ -477,6 +480,8 @@ architecture structure of MIPS_Processor is
          o_Halt        : out std_logic;
          o_ALUOut      : out std_logic_vector(31 downto 0);
          o_ALUInputB   : out std_logic_vector(31 downto 0);
+         o_RegRead2    : out std_logic_vector(31 downto 0);
+
          o_jal         : out std_logic;
          o_PCPlus4     : out std_logic_vector(31 downto 0));
   end component;
@@ -559,7 +564,7 @@ begin
 
   oALUOut     <=  s_ALUOut;
   s_DMemAddr  <=  s_EX_MEM_ALUOut;
-  s_DMemData  <=  s_EX_MEM_ALUInputB;
+  --s_DMemData  <=  --s_EX_MEM_ALUInputB;
 
   s_lbMux_d0  <= x"000000" & s_MEM_WB_DMemOut(7 downto 0);
   s_lbMux_d1  <= x"000000" & s_MEM_WB_DMemOut(15 downto 8);
@@ -733,7 +738,8 @@ begin
            --i_RegWrData   => s_ID_EX_RegWrData,
            i_Halt        => s_ID_EX_Halt,
            i_ALUOut      => s_ALUOut,
-           i_ALUInputB   => s_ID_EX_RegRead2,
+           i_ALUInputB   => s_Mux5Out,
+           i_RegRead2    => s_ID_EX_RegRead2,
            i_jal         => s_ID_EX_jal, 
            i_PCPlus4     => s_ID_EX_PCPlus4,
            i_ALUOvflw    => s_ALUOvfl,
@@ -749,6 +755,7 @@ begin
            o_Halt        => s_EX_MEM_Halt,
            o_ALUOut      => s_EX_MEM_ALUOut,
            o_ALUInputB   => s_EX_MEM_ALUInputB,
+           o_RegRead2    => s_EX_MEM_RegRead2,
            o_jal         => s_EX_MEM_jal,
            o_PCPlus4     => s_EX_MEM_PCPlus4);
 
@@ -876,6 +883,13 @@ begin
              i_D0         => s_ID_EX_Instr(10 downto 6),
              i_D1         => s_ID_EX_RegRead1(4 downto 0),
              o_O          => s_Mux6Out);
+
+  MemWriteMux: mux2t1_N
+  generic map(N => 32)
+    port map(i_S          => s_EX_MEM_DMemWr,
+             i_D0         => s_EX_MEM_ALUInputB,
+             i_D1         => s_EX_MEM_RegRead2,
+             o_O          => s_DMemData);
 
   LB_MUX: mux8t1_32
   port map(i_D0         => s_lbMux_d0,
