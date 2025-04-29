@@ -33,6 +33,7 @@ architecture dataflow of hazardDetectionUnit is
     signal s_rsHazard      : std_logic;
 
     signal s_dataHazard    : std_logic;
+    signal s_swHazard      : std_logic;
     --signal s_cHazardFinal  : std_logic;
     signal s_dataHazardLW  : std_logic;
 
@@ -80,7 +81,8 @@ begin
     s_MEM_rtWrite <= s_MEM_rtEqual and i_MEM_RegWr;
 
     --bring all hazard signals together
-    s_dataHazard <= s_EX_rsWrite or s_EX_rtWrite or s_MEM_rsWrite or s_MEM_rtWrite;
+    s_swHazard <= '1' when (i_opcode = "101011")else '0';
+    s_dataHazard <= s_EX_rsWrite or s_EX_rtWrite or s_MEM_rsWrite or s_MEM_rtWrite or s_swHazard; --or (i_opcode = 101011);
 
     
     
