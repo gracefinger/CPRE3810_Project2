@@ -815,11 +815,13 @@ begin
            i_bne         => s_o_bne,
            i_lui         => s_o_lui,
            i_default     => s_o_default,
-           i_overflow    => s_Overflow,
+           i_overflow    => s_ID_EX_OvflDet,
            i_shamt       => s_Mux6Out,
            o_branchFlag  => s_ALUBranch,
            o_output      => s_ALUOut,
            o_overflowOut => s_ALUOvfl);
+
+  --s_Overflow <= s_ALUOvfl;
 
   programCounter: PC
   port map(i_w_en         => not s_PC_stall,
