@@ -63,7 +63,7 @@ begin
              o_O          => s_ToFlushOrNotToFlush);
 
     -- Calculate effective reset signal (resets on flush)
-    s_effective_reset <= i_reset or i_flush;
+    s_effective_reset <= i_reset; --or i_flush;
     
     -- Create a multiplexed input to the FF based on effective write enable
     with s_effective_w_en select
