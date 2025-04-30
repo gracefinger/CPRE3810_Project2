@@ -57,6 +57,7 @@ architecture dataflow of hazardDetectionUnit is
     signal s_rs_rt_OR      : std_logic;
 
     signal yippie : std_logic;
+    signal s_test : std_logic;
 
 begin
 
@@ -85,9 +86,9 @@ begin
     --bring all hazard signals together
     s_swHazard <= '1' when (i_opcode = "101011") else '0';
     --yippie <= '1' when (s_swHazard = '1') and (s_EX_rtXOR = '1') else '0';
-    yippie <= s_swHazard and s_EX_rtEqual;
-    s_dataHazard <= s_EX_rsWrite or s_EX_rtWrite or s_MEM_rsWrite or s_MEM_rtWrite or s_swHazard; --or (i_opcode = 101011);
 
+    s_dataHazard <= s_EX_rsWrite or s_EX_rtWrite or s_MEM_rsWrite or s_MEM_rtWrite or s_swHazard; --or (i_opcode = 101011);
+    yippie <= s_swHazard and s_dataHazard;
     
     
     --final control hazard signal, if branching or control hazard otherwise determined
@@ -101,7 +102,7 @@ begin
     o_EX_MEM_flush <= '0';
     o_MEM_WB_flush <= '0';
     o_IF_ID_stall  <= s_dataHazard;
-    o_ID_EX_stall  <= yippie;
+    o_ID_EX_stall  <= '0';
     o_EX_MEM_stall <= '0';
     o_MEM_WB_stall <= '0';
     o_PC_stall     <= s_dataHazard;
