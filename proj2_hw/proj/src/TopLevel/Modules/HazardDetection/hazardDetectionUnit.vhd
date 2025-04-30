@@ -84,11 +84,11 @@ begin
     s_MEM_rtWrite <= s_MEM_rtEqual and i_MEM_RegWr;
 
     --bring all hazard signals together
-    s_swHazard <= '1' when (i_opcode = "101011") else '0';
+    --s_swHazard <= '1' when (i_opcode = "101011") else '0';
     --yippie <= '1' when (s_swHazard = '1') and (s_EX_rtXOR = '1') else '0';
 
-    s_dataHazard <= s_EX_rsWrite or s_EX_rtWrite or s_MEM_rsWrite or s_MEM_rtWrite or s_swHazard; --or (i_opcode = 101011);
-    yippie <= s_swHazard and s_dataHazard;
+    s_dataHazard <= s_EX_rsWrite or s_EX_rtWrite or s_MEM_rsWrite or s_MEM_rtWrite; --or (i_opcode = 101011);
+    --yippie <= s_swHazard and s_dataHazard;
     
     
     --final control hazard signal, if branching or control hazard otherwise determined

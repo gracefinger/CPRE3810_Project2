@@ -2,6 +2,7 @@
 .text
 .globl main
 main:
+addi $sp, $zero, 0x7FFFEFFC
 #beq, bne, j, jal, jr
 #This program counts from 0 to 8 in resgister $t0 in an overcomplicated way!
 #Have fun and enjoy the ride :)

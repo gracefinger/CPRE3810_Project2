@@ -692,7 +692,7 @@ begin
            i_SignedLoad    => s_Signed,
            i_lb            => s_lb,
            i_lh            => s_lh,
-           i_DMemWr        => s_DecodeDMemWr,
+           i_DMemWr        => s_DecodeDMemWr and not s_IF_ID_stall,
            i_MemtoReg      => s_MemtoReg,
            i_RegWr         => s_ControlRegWr and not s_IF_ID_stall,
            i_RegWrAddr     => s_DecodeRegWrAddr,
