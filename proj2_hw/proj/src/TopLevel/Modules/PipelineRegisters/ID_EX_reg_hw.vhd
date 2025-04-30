@@ -112,157 +112,158 @@ architecture mixed of ID_EX_reg_hw is
   
   begin
   
-    o_RegRead1       <= s_stall_RegRead1;   
-    o_RegRead2       <= s_stall_RegRead2;   
-    o_Immediate      <= s_stall_Immediate;  
-    o_ALUControl     <= s_stall_ALUControl; 
-    o_ALUSrc         <= s_stall_ALUSrc;     
-    o_OvflDet        <= s_stall_OvflDet;    
-    o_ShiftVar       <= s_stall_ShiftVar;   
-    o_Shift          <= s_stall_Shift;      
-    o_SignedLoad     <= s_stall_SignedLoad; 
-    o_lb             <= s_stall_lb;         
-    o_lh             <= s_stall_lh;         
-    o_DMemWr         <= s_stall_DMemWr;     
-    o_MemtoReg       <= s_stall_MemtoReg;   
-    o_RegWr          <= s_stall_RegWr;      
-    o_RegWrAddr      <= s_stall_RegWrAddr;  
-    o_Halt           <= s_stall_Halt;       
-    o_jal            <= s_stall_jal;        
-    o_PCPlus4        <= s_stall_PCPlus4;    
-    o_ExtenderOut    <= s_stall_ExtenderOut;
-    o_Instr          <= s_stall_Instr;      
+    o_RegRead1       <= s_RegRead1Q;   
+    o_RegRead2       <= s_RegRead2Q;   
+    o_Immediate      <= s_ImmediateQ;  
+    o_ALUControl     <= s_ALUControlQ; 
+    o_ALUSrc         <= s_ALUSrcQ;     
+    o_OvflDet        <= s_OvflDetQ;    
+    o_ShiftVar       <= s_ShiftVarQ;   
+    o_Shift          <= s_ShiftQ;      
+    o_SignedLoad     <= s_SignedLoadQ; 
+    o_lb             <= s_lbQ;         
+    o_lh             <= s_lhQ;         
+    o_DMemWr         <= s_DMemWrQ;     
+    o_MemtoReg       <= s_MemtoRegQ;   
+    o_RegWr          <= s_RegWrQ;      
+    o_RegWrAddr      <= s_RegWrAddrQ;  
+    o_Halt           <= s_HaltQ;       
+    o_jal            <= s_jalQ;        
+    o_PCPlus4        <= s_PCPlus4Q;    
+    o_ExtenderOut    <= s_ExtenderOutQ;
+    o_Instr          <= s_InstrQ;      
 
     s_effective_w_en <= i_w_en and (not i_stall);         
 
     --SIGNALS TO SET OUTPUTS TO ZERO; KEEPS VALUE STORED
-    with i_stall select
-    s_stall_RegRead1 <= x"00000000" when '1',
-        s_RegRead1Q when others;
-    with i_stall select
-    s_stall_RegRead2 <= x"00000000" when '1',
-        s_RegRead2Q when others;
-    with i_stall select
-    s_stall_Immediate <= x"00000000" when '1',
-        s_ImmediateQ when others;
-    with i_stall select
-    s_stall_ALUControl <= "1111" when '1',
-        s_ALUControlQ when others;
-    with i_stall select
-    s_stall_ALUSrc <= '0' when '1',
-        s_ALUSrcQ when others;
-    with i_stall select
-    s_stall_OvflDet <= '0' when '1',
-        s_OvflDetQ when others;
-    with i_stall select
-    s_stall_ShiftVar <= '0' when '1',
-        s_ShiftVarQ when others;
-    with i_stall select
-    s_stall_Shift <= '0' when '1',
-        s_ShiftQ when others;
-    with i_stall select
-    s_stall_SignedLoad <= '0' when '1',
-        s_SignedLoadQ when others;
-    with i_stall select
-    s_stall_lb <= '0' when '1',
-        s_lbQ when others;
-    with i_stall select
-    s_stall_lh <= '0' when '1',
-        s_lhQ when others;
-    with i_stall select
-    s_stall_DMemWr <= '0' when '1',
-        s_DMemWrQ when others;
-    with i_stall select
-    s_stall_MemtoReg <= '0' when '1',
-        s_MemtoRegQ when others;
-    with i_stall select
-    s_stall_RegWr <= '0' when '1',
-        s_RegWrQ when others;
-    with i_stall select
-    s_stall_RegWrAddr <= "00000" when '1',
-        s_RegWrAddrQ when others;
-    with i_stall select
-    s_stall_Halt <= '0' when '1',
-        s_HaltQ when others;
-    with i_stall select
-    s_stall_jal <= '0' when '1',
-        s_jalQ when others;
-    with i_stall select
-    s_stall_PCPlus4 <= x"00000000" when '1',
-        s_PCPlus4Q when others;
-    with i_stall select
-    s_stall_ExtenderOut <= x"00000000" when '1',
-        s_ExtenderOutQ when others;
-    with i_stall select
-    s_stall_Instr <= x"00000000" when '1',
-        s_InstrQ when others;
+    --with i_stall select
+    --s_stall_RegRead1 <= x"00000000" when '1',
+    --    s_RegRead1Q when others;
+    --with i_stall select
+    --s_stall_RegRead2 <= x"00000000" when '1',
+    --    s_RegRead2Q when others;
+    --with i_stall select
+    --s_stall_Immediate <= x"00000000" when '1',
+    --    s_ImmediateQ when others;
+    --with i_stall select
+    --s_stall_ALUControl <= "1111" when '1',
+    --    s_ALUControlQ when others;
+    --with i_stall select
+    --s_stall_ALUSrc <= '0' when '1',
+    --    s_ALUSrcQ when others;
+    --with i_stall select
+    --s_stall_OvflDet <= '0' when '1',
+    --    s_OvflDetQ when others;
+    --with i_stall select
+    --s_stall_ShiftVar <= '0' when '1',
+    --    s_ShiftVarQ when others;
+    --with i_stall select
+    --s_stall_Shift <= '0' when '1',
+    --    s_ShiftQ when others;
+    --with i_stall select
+    --s_stall_SignedLoad <= '0' when '1',
+    --    s_SignedLoadQ when others;
+    --with i_stall select
+    --s_stall_lb <= '0' when '1',
+    --    s_lbQ when others;
+    --with i_stall select
+    --s_stall_lh <= '0' when '1',
+    --    s_lhQ when others;
+    --with i_stall select
+    --s_stall_DMemWr <= '0' when '1',
+    --    s_DMemWrQ when others;
+    --with i_stall select
+    --s_stall_MemtoReg <= '0' when '1',
+    --    s_MemtoRegQ when others;
+    --with i_stall select
+    --s_stall_RegWr <= '0' when '1',
+    --    s_RegWrQ when others;
+    --with i_stall select
+    --s_stall_RegWrAddr <= "00000" when '1',
+    --    s_RegWrAddrQ when others;
+    --with i_stall select
+    --s_stall_Halt <= '0' when '1',
+    --    s_HaltQ when others;
+    --with i_stall select
+    --s_stall_jal <= '0' when '1',
+    --    s_jalQ when others;
+    --with i_stall select
+    --s_stall_PCPlus4 <= x"00000000" when '1',
+    --    s_PCPlus4Q when others;
+    --with i_stall select
+    --s_stall_ExtenderOut <= x"00000000" when '1',
+    --    s_ExtenderOutQ when others;
+    --with i_stall select
+    --s_stall_Instr <= x"00000000" when '1',
+    --    s_InstrQ when others;
     
     -- Create a multiplexed input to the FF based on i_WE       
     with s_effective_w_en select
-    s_RegRead1D <= i_RegRead1 when '1',
-        s_RegRead1Q when others;
+        s_RegRead1D <= i_RegRead1 when '1',
+            s_RegRead1Q when others;
     with s_effective_w_en select
-    s_RegRead2D <= i_RegRead2 when '1',
-        s_RegRead2Q when others;
+        s_RegRead2D <= i_RegRead2 when '1',
+            s_RegRead2Q when others;
     with s_effective_w_en select
-    s_ImmediateD <= i_Immediate when '1',
-        s_ImmediateQ when others;
+        s_ImmediateD <= i_Immediate when '1',
+            s_ImmediateQ when others;
     with s_effective_w_en select
-    s_ALUControlD <= i_ALUControl when '1',
-        s_ALUControlQ when others;
+        s_ALUControlD <= i_ALUControl when '1',
+            s_ALUControlQ when others;
     with s_effective_w_en select
-    s_ALUSrcD <= i_ALUSrc when '1',
-        s_ALUSrcQ when others;
+        s_ALUSrcD <= i_ALUSrc when '1',
+            s_ALUSrcQ when others;
     with s_effective_w_en select
-    s_OvflDetD <= i_OvflDet when '1',
-        s_OvflDetQ when others;
+        s_OvflDetD <= i_OvflDet when '1',
+            s_OvflDetQ when others;
     with s_effective_w_en select
-    s_ShiftVarD <= i_ShiftVar when '1',
-        s_ShiftVarQ when others;
+        s_ShiftVarD <= i_ShiftVar when '1',
+            s_ShiftVarQ when others;
     with s_effective_w_en select
-    s_ShiftD <= i_Shift when '1',
-        s_ShiftQ when others;
+        s_ShiftD <= i_Shift when '1',
+            s_ShiftQ when others;
     with s_effective_w_en select
-    s_SignedLoadD <= i_SignedLoad when '1',
-        s_SignedLoadQ when others;
+        s_SignedLoadD <= i_SignedLoad when '1',
+            s_SignedLoadQ when others;
     with s_effective_w_en select
-    s_lbD <= i_lb when '1',
-        s_lbQ when others;
+        s_lbD <= i_lb when '1',
+            s_lbQ when others;
     with s_effective_w_en select
-    s_lhD <= i_lh when '1',
-        s_lhQ when others;
+        s_lhD <= i_lh when '1',
+            s_lhQ when others;
     with s_effective_w_en select
-    s_DMemWrD <= i_DMemWr when '1',
-        s_DMemWrQ when others;
+        s_DMemWrD <= i_DMemWr when '1',
+            s_DMemWrQ when others;
     with s_effective_w_en select
-    s_MemtoRegD <= i_MemtoReg when '1',
-        s_MemtoRegQ when others;
+        s_MemtoRegD <= i_MemtoReg when '1',
+            s_MemtoRegQ when others;
     with s_effective_w_en select
-    s_RegWrD <= i_RegWr when '1',
-        s_RegWrQ when others;
+        s_RegWrD <= i_RegWr when '1',
+            s_RegWrQ when others;
     with s_effective_w_en select
-    s_RegWrAddrD <= i_RegWrAddr when '1',
-        s_RegWrAddrQ when others;
+        s_RegWrAddrD <= i_RegWrAddr when '1',
+            s_RegWrAddrQ when others;
     with s_effective_w_en select
-    s_HaltD <= i_Halt when '1',
-        s_HaltQ when others;
+        s_HaltD <= i_Halt when '1',
+            s_HaltQ when others;
     with s_effective_w_en select
-    s_jalD <= i_jal when '1',
-        s_jalQ when others;
+        s_jalD <= i_jal when '1',
+            s_jalQ when others;
     with s_effective_w_en select
-    s_PCPlus4D <= i_PCPlus4 when '1',
-        s_PCPlus4Q when others;
+        s_PCPlus4D <= i_PCPlus4 when '1',
+            s_PCPlus4Q when others;
     with s_effective_w_en select
-    s_ExtenderOutD <= i_ExtenderOut when '1',
-        s_ExtenderOutQ when others;
+        s_ExtenderOutD <= i_ExtenderOut when '1',
+            s_ExtenderOutQ when others;
     with s_effective_w_en select
-    s_InstrD <= i_Instr when '1',
-        s_InstrQ when others;
+        s_InstrD <= i_Instr when '1',
+            s_InstrQ when others;
 
     -- This process handles the asyncrhonous reset and
     -- synchronous write. We want to be able to reset 
     -- our processor's registers so that we minimize
     -- glitchy behavior on startup.
+    
     process (i_clock, i_reset)
     begin
       if (i_reset = '1') then 

@@ -16,12 +16,12 @@ entity hazardDetectionUnit is
         i_EX_halt       : in std_logic;
         i_MEM_halt      : in std_logic;
         o_IF_ID_stall   : out std_logic;
-        o_ID_EX_stall   : out std_logic; --always 0
+        o_ID_EX_stall   : out std_logic;
         o_EX_MEM_stall  : out std_logic; --always 0
         o_MEM_WB_stall  : out std_logic; --always 0
         o_PC_stall      : out std_logic;
         o_IF_ID_flush   : out std_logic;
-        o_ID_EX_flush   : out std_logic;
+        o_ID_EX_flush   : out std_logic; --always 0
         o_EX_MEM_flush  : out std_logic; --always 0
         o_MEM_WB_flush  : out std_logic);--always 0
     end hazardDetectionUnit;
@@ -33,6 +33,7 @@ architecture dataflow of hazardDetectionUnit is
     signal s_rsHazard      : std_logic;
 
     signal s_dataHazard    : std_logic;
+    signal s_swHazard      : std_logic;
     --signal s_cHazardFinal  : std_logic;
     signal s_dataHazardLW  : std_logic;
 
@@ -54,6 +55,9 @@ architecture dataflow of hazardDetectionUnit is
     signal s_rs_OR         : std_logic;
     signal s_rt_OR         : std_logic;
     signal s_rs_rt_OR      : std_logic;
+
+    signal yippie : std_logic;
+    signal s_test : std_logic;
 
 begin
 
@@ -80,8 +84,11 @@ begin
     s_MEM_rtWrite <= s_MEM_rtEqual and i_MEM_RegWr;
 
     --bring all hazard signals together
-    s_dataHazard <= s_EX_rsWrite or s_EX_rtWrite or s_MEM_rsWrite or s_MEM_rtWrite;
+    --s_swHazard <= '1' when (i_opcode = "101011") else '0';
+    --yippie <= '1' when (s_swHazard = '1') and (s_EX_rtXOR = '1') else '0';
 
+    s_dataHazard <= s_EX_rsWrite or s_EX_rtWrite or s_MEM_rsWrite or s_MEM_rtWrite; --or (i_opcode = 101011);
+    --yippie <= s_swHazard and s_dataHazard;
     
     
     --final control hazard signal, if branching or control hazard otherwise determined

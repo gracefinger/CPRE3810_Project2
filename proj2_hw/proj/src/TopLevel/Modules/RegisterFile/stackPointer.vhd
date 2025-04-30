@@ -45,7 +45,7 @@ architecture mixed of stackPointer is
     process (i_clock, i_reset)
     begin
       if (i_reset = '1') then
-        s_Q <= x"00000000";--x"7FFFEFFC";
+        s_Q <= x"00000000"; --7FFFEFFC
       elsif (rising_edge(i_clock)) then
         s_Q <= s_D;
       end if;

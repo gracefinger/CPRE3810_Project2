@@ -34,6 +34,7 @@ entity EX_MEM_reg is
 
          i_ALUOut      : in std_logic_vector(31 downto 0);
          i_ALUInputB   : in std_logic_vector(31 downto 0);
+         i_RegRead2    : in std_logic_vector(31 downto 0);
          
          i_jal         : in std_logic;
          i_PCPlus4     : in std_logic_vector(31 downto 0);
@@ -51,6 +52,8 @@ entity EX_MEM_reg is
          
          o_ALUOut      : out std_logic_vector(31 downto 0);
          o_ALUInputB   : out std_logic_vector(31 downto 0);
+         o_RegRead2    : out std_logic_vector(31 downto 0);
+
          o_jal         : out std_logic;
          o_PCPlus4     : out std_logic_vector(31 downto 0));
 end EX_MEM_reg;
@@ -68,6 +71,7 @@ architecture mixed of EX_MEM_reg is
 
     signal s_ALUOutD, s_ALUOutQ           : std_logic_vector(31 downto 0);
     signal s_ALUInputBD, s_ALUInputBQ     : std_logic_vector(31 downto 0);
+    signal s_RegRead2D, s_RegRead2Q       : std_logic_vector(31 downto 0);
 
     signal s_jalD, s_jalQ                 : std_logic;
     signal s_PCPlus4D, s_PCPlus4Q         : std_logic_vector(31 downto 0);
@@ -87,6 +91,7 @@ architecture mixed of EX_MEM_reg is
 
     o_ALUOut         <= s_ALUOutQ;
     o_ALUInputB      <= s_ALUInputBQ;
+    o_RegRead2       <= s_RegRead2Q;
 
     o_jal            <= s_jalQ;
     o_PCPlus4        <= s_PCPlus4Q;
@@ -127,6 +132,9 @@ architecture mixed of EX_MEM_reg is
     s_ALUInputBD <= i_ALUInputB when '1',
         s_ALUInputBQ when others;
     with i_w_en select
+    s_RegRead2D <= i_RegRead2 when '1',
+        s_RegRead2Q when others;
+    with i_w_en select
     s_jalD <= i_jal when '1',
         s_jalQ when others;
     with i_w_en select
@@ -156,6 +164,7 @@ architecture mixed of EX_MEM_reg is
         s_HaltQ         <= '0';
         s_ALUOutQ       <= x"00000000";
         s_ALUInputBQ    <= x"00000000";
+        s_RegRead2Q     <= x"00000000";
         s_jalQ          <= '0';
         s_PCPlus4Q      <= x"00000000";
         s_ALUOvflwQ     <= '0';
@@ -171,6 +180,7 @@ architecture mixed of EX_MEM_reg is
         s_HaltQ         <= s_HaltD;  
         s_ALUOutQ       <= s_ALUOutD;
         s_ALUInputBQ    <= s_ALUInputBD;
+        s_RegRead2Q     <= s_RegRead2D;
         s_jalQ          <= s_jalD;
         s_PCPlus4Q      <= s_PCPlus4D; 
         s_ALUOvflwQ     <= s_ALUOvflwD;     
